@@ -4,16 +4,16 @@
 
 **A SpriteStudio animation as a button in a React Native app.**
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/cri-middleware/SSPlayerForReactNative/HEAD/docs/assets/ui-button.webp" width="432" alt="A SpriteStudio animation working as a button with react-native-spritestudio-ui">
-</p>
-
 [SpriteStudio](https://www.webtech.co.jp/eng/spritestudio/) is a 2D animation tool: an artist adds bones, mesh deformation and effects to their own illustrations to make them move.
 
 `<SpriteStudioButton>` is a [`react-native-spritestudio`](https://www.npmjs.com/package/react-native-spritestudio) view that is a button: press, hover, keyboard focus and `disabled` each play a section of one animation, a press can be made to count only on some of its parts, and under reduced motion each state holds still.
 
 - 📖 **[UI buttons](https://cri-middleware.github.io/SSPlayerForReactNative/usage/ui)** — the guide
 - 📦 **[Repository](https://github.com/cri-middleware/SSPlayerForReactNative)** — the player, the roadmap and the example app
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cri-middleware/SSPlayerForReactNative/HEAD/docs/assets/ui-button.webp" width="432" alt="A SpriteStudio animation working as a button with react-native-spritestudio-ui">
+</p>
 
 ## Install
 
