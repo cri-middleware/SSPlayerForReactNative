@@ -1,7 +1,8 @@
 name: CI
 
 # Two tiers, as in SpriteStudio-SDK. Every pull request runs two Linux jobs.
-# The checks run with **no submodules**: typecheck, tests, the Nitro bindings,
+# The checks run with **no submodules**: the example's Expo versions,
+# typecheck, tests, the Nitro bindings,
 # the package build, the web stub, Layer 2's imports, the Japanese line breaks,
 # the scripts' syntax and the `files` guard. The host checks build a host Brain
 # from the SDK submodule and read the packs converted from its projects:
@@ -75,6 +76,18 @@ jobs:
 
       - name: Install
         run: pnpm install --frozen-lockfile
+
+      - name: The example's packages are the versions its Expo SDK expects
+        # `react-native` is in `.ncurc.json`'s reject list, so `ncu -u` leaves the
+        # example's pin behind while Expo moves on within its range, and the iOS
+        # app then dies at launch on a class the newer React Native has. No job in
+        # this tier builds iOS. Offline, the check reads the table of the expo the
+        # lockfile installed, so it fails on a change here, not on Expo's next
+        # release.
+        working-directory: example
+        env:
+          EXPO_OFFLINE: '1'
+        run: pnpm exec expo install --check
 
       - name: Typecheck
         # Passes with no submodules and no `native/` — the property this tier
