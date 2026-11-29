@@ -10,6 +10,10 @@ animation. `<SpriteStudioButton>` is a `<SpriteStudioView>` that is a button: a
 `<Pressable>` covers the view's box, and each state the press, hover and focus
 callbacks raise plays a section of one animation.
 
+<p align="center">
+  <img src="../assets/ui-button.webp" width="432" alt="Ringo as a SpriteStudioButton with hitParts={['apple']}. A tap on its body does nothing; holding the apple plays the pressed clip, an attack, and letting go fires onPress. Turning disabled on plays the disabled clip, Ringo falling over, and turning it off brings back the idle loop.">
+</p>
+
 It lives in a package of its own, so an app that only plays animations installs
 none of it:
 
