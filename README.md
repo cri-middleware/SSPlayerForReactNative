@@ -4,6 +4,10 @@
 
 **Drop artist-authored 2D animation into your React Native app — one component, no animation code, no video files.**
 
+<p align="center">
+  <img src="./docs/public/ios-and-android.webp" width="562" alt="The same React Native screen on an iOS simulator (left) and an Android emulator (right). At the top, Ringo, a cat with an apple on its head, crossfades from idle to walking, cheering and dancing; below it, a crowd of Ringos built from instances moves together.">
+</p>
+
 A player that renders **[SpriteStudio](https://www.webtech.co.jp/eng/spritestudio/)** animations (`.ssab`) in [React Native](https://reactnative.dev/), on the New Architecture. SpriteStudio is a professional 2D animation editor: an artist rigs the **raster** (PNG) art you already have — bones, mesh deformation, masks, particle effects — and exports one file. This package plays that file, drawing it natively through [React Native Skia](https://shopify.github.io/react-native-skia/). No spritesheet to slice, no timeline to hand-write, no video to decode.
 
 ## ✨ Why use SpriteStudio with React Native?

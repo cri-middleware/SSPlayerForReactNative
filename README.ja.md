@@ -4,6 +4,10 @@
 
 **アーティストが作った 2D アニメーションを React Native アプリへ — コンポーネント 1 つ、アニメーションのコードなし、動画ファイルなし。**
 
+<p align="center">
+  <img src="./docs/public/ios-and-android.webp" width="562" alt="iOS シミュレータ（左）と Android エミュレータ（右）に同じ React Native の画面を表示している。上では、頭にりんごを載せた猫の Ringo が、待機から歩く・喜ぶ・踊るへクロスフェードで切り替わり、下では、インスタンスで組んだ何匹もの Ringo が一緒に動いている。">
+</p>
+
 **[SpriteStudio](https://www.webtech.co.jp/spritestudio/)** のアニメーション（`.ssab`）を [React Native](https://reactnative.dev/) の New Architecture 上で描画するプレイヤーです。SpriteStudio はプロ向けの 2D アニメーションエディタで、アーティストが手持ちの**ラスター**（PNG）素材にボーン・メッシュ変形・マスク・パーティクルエフェクトを組み込み、1 つのファイルとして書き出します。このパッケージはそのファイルを再生し、[React Native Skia](https://shopify.github.io/react-native-skia/) でネイティブに描画します。スプライトシートの切り出しも、手書きのタイムラインも、動画のデコードも不要です。
 
 ## ✨ SpriteStudio を React Native で使うメリット
