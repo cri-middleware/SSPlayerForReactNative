@@ -4,6 +4,10 @@
 
 **Drop artist-authored 2D animation into your React Native app — one component, no animation code, no video files.**
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cri-middleware/SSPlayerForReactNative/HEAD/docs/public/ios-and-android.webp" width="562" alt="SpriteStudio Player for React Native playing SpriteStudio animations on iOS and Android">
+</p>
+
 Plays **[SpriteStudio](https://www.webtech.co.jp/eng/spritestudio/)** animations (`.ssab`) on React Native's New Architecture, drawing natively through [React Native Skia](https://shopify.github.io/react-native-skia/) with the timeline and geometry in a Rust core under [Nitro Modules](https://nitro.margelo.com/) (JSI). SpriteStudio is a 2D animation tool: an artist adds bones, mesh deformation and effects to their own illustrations, and this package plays the result.
 
 - 📖 **[Documentation](https://cri-middleware.github.io/SSPlayerForReactNative/)** — setup, usage, the generated API reference. The setup and usage pages for this version are in this package's `docs/` as English Markdown (start at `docs/README.md`), readable offline — the types and their comments are in `lib/typescript/` — and in `skills/react-native-spritestudio/` as an Agent Skill; [Docs for Your Assistant](https://cri-middleware.github.io/SpriteStudio-Docs/ai/docs/#-as-an-agent-skill) says how your package manager links it into your coding agent's skills directory
