@@ -7,6 +7,10 @@ description: SpriteStudio のアニメーションをボタンにする。ラベ
 
 ボタン・メニュー項目・タイルを SpriteStudio のアニメーションで描きたいアプリ向けのページです。`<SpriteStudioButton>` はボタンになった `<SpriteStudioView>` です。`<Pressable>` がビューの箱を覆い、押下・ホバー・フォーカスのコールバックが立てる状態ごとに、1 つのアニメーションの区間を再生します。
 
+<p align="center">
+  <img src="../../assets/ui-button.webp" width="432" alt="hitParts={['apple']} を付けた SpriteStudioButton の Ringo。体をタップしても何も起きない。りんごを押しているあいだは pressed のクリップ（攻撃）が流れ、離すと onPress が呼ばれる。disabled をオンにすると disabled のクリップ（Ringo が倒れる）に替わり、オフに戻すと待機のループに戻る。">
+</p>
+
 別のパッケージにあるので、アニメーションを再生するだけのアプリには何も入りません。
 
 ```bash
