@@ -4,6 +4,10 @@
 
 **SpriteStudio のアニメーションを React Native アプリのボタンにします。**
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/cri-middleware/SSPlayerForReactNative/HEAD/docs/assets/ui-button.webp" width="432" alt="react-native-spritestudio-ui でボタンとして動く SpriteStudio のアニメーション">
+</p>
+
 [SpriteStudio](https://www.webtech.co.jp/spritestudio/) は、手持ちのイラストにボーン・メッシュ・エフェクトを付けて動かす 2D アニメーションツールです。
 
 `<SpriteStudioButton>` はボタンになった [`react-native-spritestudio`](https://www.npmjs.com/package/react-native-spritestudio) のビューです。押下・ホバー・キーボードのフォーカス・`disabled` のそれぞれで 1 つのアニメーションの区間を再生し、押下を一部のパーツの上だけに絞れ、reduced motion では各状態が止まります。
