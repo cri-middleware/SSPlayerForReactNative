@@ -21,7 +21,7 @@ npx expo install react-native-spritestudio-ui
 
 ## 状態を作る {#authoring-the-states}
 
-状態は 1 つのアニメーションに、状態と同じ名前のラベルとして小文字で置きます。`normal`・`hover`・`pressed`・`disabled`・`focused` です。各状態は、そのラベルから次のラベル（状態の名前かどうかを問いません）の 1 フレーム手前までをループ再生し、最後のラベルはアニメーションの終わりまでです。
+状態は 1 つのアニメーションに、状態と同じ名前の[ラベル](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側)として小文字で置きます。`normal`・`hover`・`pressed`・`disabled`・`focused` です。各状態は、そのラベルから次のラベル（状態の名前かどうかを問いません）の 1 フレーム手前までをループ再生し、最後のラベルはアニメーションの終わりまでです。
 
 | ラベルの無い状態 | 再生するもの |
 |---|---|

@@ -8,6 +8,11 @@ description: Shipping a converted pack with the Expo config plugin, playing it w
 Two things have to be true: the pack has to reach the device, and the component
 has to name it.
 
+::: info SpriteStudio's terms
+SpriteStudio's own terms, such as part, cell map and label, are explained in the
+[glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
+:::
+
 ## 1. Ship the pack
 
 Convert your `.sspj` in the browser with
