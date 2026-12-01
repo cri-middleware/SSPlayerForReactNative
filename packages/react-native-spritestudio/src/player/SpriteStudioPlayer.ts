@@ -109,8 +109,7 @@ export interface SpriteStudioPlayerApi {
   ): boolean
   /**
    * Whether a long tick may skip frames to stay on the wall clock (the default)
-   * or advance at most one frame per tick, once a frame's worth of time has
-   * built up, stretching playback instead.
+   * or never skip one, falling behind the clock instead.
    */
   setFrameSkipEnabled(enabled: boolean): void
   /**
@@ -983,9 +982,8 @@ export class SpriteStudioPlayer implements SpriteStudioPlayerApi {
   /**
    * How a long tick is spent. On (the default) advances by the elapsed time and
    * drops the frames in between, keeping playback on the wall clock; off
-   * advances at most one frame per tick, once a frame's worth of time has built
-   * up, and carries the rest over — nothing is skipped, and a stalled app plays
-   * in slow motion.
+   * never skips a frame, and falls behind the clock instead when ticks cannot
+   * keep up.
    *
    * Turn it off when every frame matters — an animation whose events must all
    * fire, or a deterministic capture.

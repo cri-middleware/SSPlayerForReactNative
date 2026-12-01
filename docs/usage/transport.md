@@ -50,7 +50,7 @@ ref.current?.player?.setSpeedScale(0.5)
 | `setSpeedScale(rate)` / `setLoopCount(loops)` | The prop equivalents. |
 | `setAnimationSection(start, end)` | Restrict playback to frames `start` to `end` of the current animation, both included; an end out of range (`-1`, say) is the animation's edge on that side. Returns `false` and warns, changing nothing, when both ends are in range and `end` is before `start`. Not carried across a `setAnimation`. |
 | `setAnimationSectionByLabel(startLabel, endLabel, startOffset?, endOffset?)` | The same, with the ends named by labels of the current animation: from `startLabel`'s frame plus `startOffset` to `endLabel`'s frame plus `endOffset`. `_start` and `_end` name the animation's first and last frame. Returns `false` and warns, changing nothing, when the animation has no such label or the frames are a section `setAnimationSection` refuses. |
-| `setFrameSkipEnabled(enabled)` | On (the default) keeps playback on the wall clock; off advances at most one frame per tick, once a frame's worth of time has built up, and carries the rest over. |
+| `setFrameSkipEnabled(enabled)` | On (the default) keeps playback on the wall clock; off never skips a frame, and falls behind the clock instead when ticks cannot keep up. |
 | `setFrameRate(fps)` | Replace the advance rate, in **absolute** fps. `0` clears the override. Survives a `setAnimation`. |
 | `setSubFrameEnabled(enabled)` | Sub-frame interpolation, **on** by default — whether what is drawn may sit between two authored frames. |
 | `setPlaybackDirection(direction, style)` | Below. |
