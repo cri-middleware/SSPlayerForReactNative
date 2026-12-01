@@ -57,9 +57,10 @@ import { SpriteStudioView } from 'react-native-spritestudio'
 import { SpriteStudioScene, SpriteStudioSprite } from 'react-native-spritestudio'
 import { SsAssets } from './ss-assets' // クイックスタートで生成する型付きマニフェスト
 
+// backgrounded: 自分で持つ状態。たとえば React Native の AppState から
 <SpriteStudioScene style={{ flex: 1 }} paused={backgrounded}>
-  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={100} y={200} />
-  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={260} y={200} z={1} />
+  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={0} y={100} width={180} height={135} />
+  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={180} y={100} width={180} height={135} z={1} />
 </SpriteStudioScene>
 ```
 
@@ -118,6 +119,8 @@ import { SpriteStudioButton } from 'react-native-spritestudio-ui'
 
 <SpriteStudioButton source="ss/ui/start.ssab" accessibilityLabel="Start" onPress={start} />
 ```
+
+`ss/ui/start.ssab` は状態の名前のラベルを付けた自前のボタンを、`start` は自分のハンドラを指しています。このコンポーネントは別のパッケージ（`npx expo install react-native-spritestudio-ui`）にあります。そうしたラベルの無い Ringo では `clips` を使います（[UI ボタン](./usage/ui.md)）。
 
 | prop | |
 |---|---|

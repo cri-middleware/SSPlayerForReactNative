@@ -57,6 +57,10 @@ import { SpriteStudioButton } from 'react-native-spritestudio-ui'
 />
 ```
 
+`ss/ui/start.ssab`, its `button` animation and its `face` part stand for a button drawn for the purpose,
+with labels named after the states; `start` is your own handler. Ringo has no such labels, so to try the
+button with it, map each state to one of its animations with [`clips`](#a-clip-in-place-of-a-label).
+
 It takes the view's props that place and load the animation (`source`,
 `textures`, `animation`, `fit`, `align`, `frame`, `style`, `placeholder`, the
 event callbacks and the rest) and a `<Pressable>`'s (`onPress`, `onLongPress`,
@@ -127,6 +131,8 @@ a state whenever one changes; showing the state already shown does nothing.
 ```ts
 import { SsUiStateDriver, ssUiStateOf } from 'react-native-spritestudio-ui'
 
+// player: the view's player, from onLoad or the ref
+// pressed, hovered, focused, disabled, reducedMotion: your control's own state
 const driver = new SsUiStateDriver(player, { animation: 'button' })
 driver.show(ssUiStateOf({ pressed, hovered, focused, disabled }), reducedMotion)
 ```

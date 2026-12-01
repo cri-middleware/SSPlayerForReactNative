@@ -21,7 +21,7 @@ hero:
 # See the English index.md for why the details are written in HTML.
 features:
   - title: アニメーションのコードは書かない
-    details: 動きは SpriteStudio で視覚的に作られます — ボーンリグ、メッシュ変形、マスク、パーティクル。プレイヤーは書き出されたファイルを再生するだけです。パーツごとの Animated / Reanimated タイムラインも、切り出すスプライトシートもありません。
+    details: 動きは SpriteStudio で視覚的に作られます — ボーンリグ、メッシュ変形、マスク、パーティクル。プレイヤーは変換したファイルを再生するだけです。パーツごとの Animated / Reanimated タイムラインも、切り出すスプライトシートもありません。
     link: /ja/setup/quickstart
     linkText: クイックスタート
   - title: 描いたイラストを、どのリフレッシュレートでも滑らかに
@@ -33,7 +33,7 @@ features:
     link: /ja/usage/performance
     linkText: パフォーマンス
   - title: イベント通知・パーツ上書き・動的な着せ替え
-    details: タイムライン上のイベントを JavaScript で受け取る、特定パーツの色・表示・セルを実行時に上書きする、<code>player.setCellmapTexture(name, image)</code>（<code>null</code> で復元）でアトラスを差し替えてカラーバリエーションや装備変更を行うといった制御が、再書き出しなしで可能です。
+    details: タイムライン上のイベントを JavaScript で受け取る、特定パーツの色・表示・セルを実行時に上書きする、<code>player.setCellmapTexture(name, image)</code>（<code>null</code> で復元）でアトラスを差し替えてカラーバリエーションや装備変更を行うといった制御が、変換し直さずに可能です。
     link: /ja/usage/events
     linkText: イベント
   - title: アニメーションをカットせずに混ぜられる

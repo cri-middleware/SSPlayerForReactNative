@@ -6,7 +6,9 @@ description: Shipping a converted pack with the Expo config plugin, playing it w
 # Quick Start
 
 Two things have to be true: the pack has to reach the device, and the component
-has to name it.
+has to name it. A *pack*, in these pages, is one `.ssab` — one animation pack (`.ssae`) of your
+SpriteStudio project — with the files beside it that it names, such as its textures. The converter
+writes a folder of them per project: Ringo's holds `Ringo.ssab` and `Ringo_tyu.ssab`.
 
 ::: info SpriteStudio's terms
 SpriteStudio's own terms, such as part, cell map and label, are explained in the
@@ -15,9 +17,10 @@ SpriteStudio's own terms, such as part, cell map and label, are explained in the
 
 ## 1. Ship the pack
 
-Convert your `.sspj` in the browser with
-[ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/): it gives you a
-ZIP holding a folder named after the project, with the `.ssab` and its textures inside. The other
+Convert your project in the browser with
+[ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/): give it the project's
+folder — the one holding the `.sspj`, such as the unzipped Ringo sample — and it gives you a ZIP holding a
+folder named after the project, with the `.ssab` files and their textures inside. The other
 converters, and why a pack is a directory, are in [Preparing assets](./assets.md).
 
 ::: tip No SpriteStudio data of your own yet?
@@ -76,6 +79,9 @@ export function Character() {
   )
 }
 ```
+
+`wait1` is one of Ringo's animations; `player.getAnimationNames()` returns the names a pack carries, and
+without `animation` the first one plays.
 
 That is the whole integration. The textures come with it: for a **Reference**
 pack the loader resolves each `image_path` next to the `.ssab`, and for an

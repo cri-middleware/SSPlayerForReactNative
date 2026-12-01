@@ -28,9 +28,16 @@ props are passthrough: the player holds the one copy.
 ## The imperative half
 
 ```tsx
+import { useRef } from 'react'
+import { SpriteStudioView, type SpriteStudioViewRef } from 'react-native-spritestudio'
+
 const ref = useRef<SpriteStudioViewRef>(null)
 
-ref.current?.player?.setAnimation('attack')
+<SpriteStudioView ref={ref} source={SsAssets['Ringo/Ringo']} />
+
+// later, once the pack has loaded:
+ref.current?.player?.setAnimation('attack1')
+ref.current?.player?.play()
 ref.current?.player?.seek(12)
 ref.current?.player?.setSpeedScale(0.5)
 ```
@@ -38,7 +45,7 @@ ref.current?.player?.setSpeedScale(0.5)
 | | |
 |---|---|
 | `play()` / `pause()` / `resume()` / `stop()` | See the verbs below. |
-| `seek(frameNo)` | Jump the playhead. |
+| `seek(frameNo)` | Jump the playhead. Fractions are allowed: the playhead is fractional, so read `frameNo` back with a range rather than `===`. |
 | `setAnimation(name)` | Select a different animation, posed on its first frame. **Does not start it** — call `play()`. Returns `false` if the pack has no such name, and does nothing at all if that animation is already the one set up. |
 | `setSpeedScale(rate)` / `setLoopCount(loops)` | The prop equivalents. |
 | `setAnimationSection(start, end)` | Restrict playback to frames `start` to `end` of the current animation, both included; an end out of range (`-1`, say) is the animation's edge on that side. Returns `false` and warns, changing nothing, when both ends are in range and `end` is before `start`. Not carried across a `setAnimation`. |
@@ -89,11 +96,18 @@ configured — under ping-pong the return leg runs backward while the configured
 heading still reads forward. Gate audio on it. SpriteStudio has no reverse
 audio, so a key crossed on a backward leg is not meant to sound:
 
-```ts
-player.onAudio = (e) => {
-  if (player.isPlayingForward) mySoundBank.play(e.soundName, e.loopNum)
-}
+```tsx
+<SpriteStudioView
+  ref={ref}
+  source={SsAssets['Ringo/Ringo']}
+  onAudio={(e) => {
+    if (ref.current?.player?.isPlayingForward) mySoundBank.play(e.soundName, e.loopNum)
+  }}
+/>
 ```
+
+Use the `onAudio` prop rather than assigning `player.onAudio`: the view sets and clears that field
+itself as its event props change, so a handler assigned there is lost.
 
 ## play, pause, resume and stop are four distinct verbs
 
@@ -140,7 +154,7 @@ player.setPlaybackDirection(SsPlaybackDirection.backward, SsPlaybackStyle.pingPo
 ## What switching animation resets {#what-setup-animation-resets}
 
 Mounting an animation resets its loop count, its section and every part override
-that is not `permanent`; the speed, the frame-rate override, the frame skip and the
+that is not `permanent` ([part overrides](./parts.md)); the speed, the frame-rate override, the frame skip and the
 direction and style carry over. `SpriteStudioPlayer` also replays its own settings onto every freshly
 set-up animation — speed, loop count, frame skip, sub-frame, frame-rate override, direction, style and
 the whole `parts` map — so a new animation comes up with what you last set. Playing is not among

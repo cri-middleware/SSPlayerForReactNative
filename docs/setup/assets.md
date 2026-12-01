@@ -93,7 +93,7 @@ overview of every conversion path.
 
 ## A pack is a directory, not a file
 
-A `.ssab` names its textures, the external packs its Instance parts reach, and —
+A pack is one `.ssab` and the files it names. A `.ssab` names its textures, the external packs its Instance parts reach, and —
 through a `.ssqb` — the packs it sequences, **all by paths relative to itself**.
 So the converter's *output directory* is what has to reach the device intact.
 

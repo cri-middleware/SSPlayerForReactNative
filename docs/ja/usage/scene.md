@@ -12,8 +12,8 @@ description: SpriteStudioScene と SpriteStudioSprite — キャスト全体を�
 import { SpriteStudioScene, SpriteStudioSprite } from 'react-native-spritestudio'
 
 <SpriteStudioScene style={{ flex: 1 }}>
-  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={100} y={200} />
-  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={260} y={200} speed={0.5} />
+  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={0} y={100} width={180} height={135} />
+  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={180} y={100} width={180} height={135} speed={0.5} />
 </SpriteStudioScene>
 ```
 
@@ -44,6 +44,7 @@ import { SpriteStudioScene, SpriteStudioSprite } from 'react-native-spritestudio
 ## シーン全体を止める
 
 ```tsx
+// backgrounded: 自分で持つ状態。たとえば React Native の AppState から
 <SpriteStudioScene paused={backgrounded}>
 ```
 
@@ -53,7 +54,11 @@ import { SpriteStudioScene, SpriteStudioSprite } from 'react-native-spritestudio
 
 ```tsx
 const ref = useRef<SpriteStudioSpriteRef>(null)
-ref.current?.player?.setAnimation('attack')
+
+<SpriteStudioSprite ref={ref} source={SsAssets['Ringo/Ringo']} x={0} y={100} width={180} height={135} />
+
+// あとで、パックの読み込みが終わってから:
+ref.current?.player?.setAnimation('attack1')
 ref.current?.player?.play() // setAnimation は選ぶだけ。開始は play()
 ```
 
