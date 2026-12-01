@@ -48,7 +48,7 @@ ref.current?.player?.setSpeedScale(0.5)
 | `setSpeedScale(rate)` / `setLoopCount(loops)` | prop と同等のもの。 |
 | `setAnimationSection(start, end)` | 現在のアニメーションの再生範囲を `start` から `end` までのフレームに制限します（両端を含みます）。範囲外の値（`-1` など）を渡すと、その側はアニメーションの端になります。両端が範囲内で `end` が `start` より前なら何も変えず、`false` を返して警告します。`setAnimation` を跨いでは保持されません。 |
 | `setAnimationSectionByLabel(startLabel, endLabel, startOffset?, endOffset?)` | 同じことを、現在のアニメーションのラベルで指定します。`startLabel` のフレームに `startOffset` を足したところから、`endLabel` のフレームに `endOffset` を足したところまでです。`_start` と `_end` はアニメーションの最初と最後のフレームを指します。そのラベルが無いとき、または `setAnimationSection` が拒否する区間になったときは何も変えず、`false` を返して警告します。 |
-| `setFrameSkipEnabled(enabled)` | ON（既定）は実時間に追従してフレームを飛ばし、OFF は 1 tick で 1 フレームだけ進めます。 |
+| `setFrameSkipEnabled(enabled)` | ON（既定）は実時間に追従してフレームを飛ばし、OFF は 1 フレーム分の時間がたまったときに 1 tick で最大 1 フレームだけ進め、余りは次に持ち越します。 |
 | `setFrameRate(fps)` | 進行レートを **絶対値** の fps で上書きします。`0` で解除。`setAnimation` を跨いで保持されます。 |
 | `setSubFrameEnabled(enabled)` | サブフレーム補間。**既定 ON** で、描画が authored フレームの間に位置することを許すかどうかです。 |
 | `setPlaybackDirection(direction, style)` | 下記。 |

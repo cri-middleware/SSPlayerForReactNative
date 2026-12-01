@@ -705,9 +705,9 @@ export interface SsContext
    * events and never calling it loses nothing. That is why it is safe to gate
    * on `passedEventCount` and on whether anyone is listening.
    *
-   * A long `update()` can cross several frames at once and reports all of
-   * them, unless `setSkipFrames(true)` let it skip — which is exactly the
-   * trade-off that setting exists to make.
+   * A long `update()` under `setSkipFrames(true)` can cross several frames at
+   * once, and reports every one of them: skipping drops frames from the
+   * drawing, not their keys.
    */
   getUserDataEvents(): SsUserDataEvent[]
 
@@ -716,7 +716,7 @@ export interface SsContext
    *
    * Same contract as `getUserDataEvents` in every respect — a read rather than a
    * drain, gated on `passedEventCount`, and reporting every frame a long
-   * `update()` crossed unless `setSkipFrames(true)` let it skip. It is a
+   * `update()` crossed. It is a
    * separate call rather than a `kind` field on one list because the two
    * payloads have nothing in common, and a union would make every consumer
    * narrow before it could read anything.
