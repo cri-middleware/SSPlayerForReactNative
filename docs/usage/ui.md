@@ -28,7 +28,7 @@ convention, which every SpriteStudio Player shares.
 
 ## Authoring the states
 
-Put the states in one animation, as labels named after them, in lower case:
+Put the states in one animation, as [labels](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) named after them, in lower case:
 `normal`, `hover`, `pressed`, `disabled` and `focused`. Each state plays, looping,
 from its label to the frame before the next label (any label, a state's or
 not), and the last one to the end of the animation.

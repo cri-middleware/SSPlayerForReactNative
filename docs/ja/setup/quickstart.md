@@ -7,6 +7,10 @@ description: 変換したパックを Expo の config plugin で同梱し、そ�
 
 満たすべき条件は 2 つです。パックが端末に届いていること、そしてコンポーネントがそれを名指ししていることです。
 
+::: info SpriteStudio の用語
+パーツ、セルマップ、ラベルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
+:::
+
 ## 1. パックを同梱する
 
 `.sspj` は、ブラウザで開く [ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/) で変換します。プロジェクト名のフォルダが ZIP に入って出力され、その中に `.ssab` とテクスチャがあります。ほかのコンバータと、パックがディレクトリである理由は [アセットの準備](./assets.md) にあります。
