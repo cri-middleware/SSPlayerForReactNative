@@ -46,7 +46,14 @@ graph — see [Limitations](../limitations.md#untrusted-packs).
 the ref:
 
 ```tsx
+import { useRef } from 'react'
+import { SpriteStudioView, type SpriteStudioViewRef } from 'react-native-spritestudio'
+
 const ref = useRef<SpriteStudioViewRef>(null)
+
+<SpriteStudioView ref={ref} source={SsAssets['Ringo/Ringo']} />
+
+// later — in a handler, or from onLoad — once the pack has loaded:
 ref.current?.player?.setAnimation('walk')
 ref.current?.player?.play() // setAnimation selects; play() starts it
 ```
@@ -106,7 +113,7 @@ canvas overflows the view too.
 | `measureFrames` | Caps the walk. Default `0`, which is one authored cycle. |
 
 Measuring is not free: it walks the animation, baking a frame at a time. It is
-for art that does not sit inside its canvas — this repository's own `Shape`
+for art that does not sit inside its canvas — the example app's `overall/Shape`
 (320 wide) draws into `x[-248, 132]`. `frameScope: 'pack'` costs a walk per
 animation and draws smaller: `Ringo`'s `attack1` spans 383×527 player-local units
 while the pack's union spans about 1030×878, because its `dead` animation slides
@@ -119,7 +126,7 @@ nothing drawable: every batch is skipped, so the honest thing to show is
 not a blank rectangle:
 
 ```tsx
-<SpriteStudioView source={…} placeholder={<ActivityIndicator />} />
+<SpriteStudioView source={SsAssets['Ringo/Ringo']} placeholder={<ActivityIndicator />} />
 ```
 
 `onLoad` fires when the pack is ready and hands over the player, so

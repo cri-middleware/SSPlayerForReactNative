@@ -21,7 +21,7 @@ hero:
 # The details are rendered as HTML, not Markdown, so code is <code>.
 features:
   - title: Zero animation code
-    details: The motion is authored visually in SpriteStudio — bone rigs, mesh deform, masks, particles — and the player plays the exported file. No Animated or Reanimated timeline per part, no spritesheet to slice.
+    details: The motion is authored visually in SpriteStudio — bone rigs, mesh deform, masks, particles — and the player plays the converted file. No Animated or Reanimated timeline per part, no spritesheet to slice.
     link: /setup/quickstart
     linkText: Quick Start
   - title: Painted art, smooth at any refresh rate
@@ -33,7 +33,7 @@ features:
     link: /usage/performance
     linkText: Performance
   - title: Events, overrides and dynamic costumes
-    details: React to timeline events from JavaScript, recolour, hide or swap individual parts at runtime, or replace the atlas a cellmap draws from via <code>player.setCellmapTexture(name, image)</code> (<code>null</code> restores the original) without re-exporting.
+    details: React to timeline events from JavaScript, recolour, hide or swap individual parts at runtime, or replace the atlas a cellmap draws from via <code>player.setCellmapTexture(name, image)</code> (<code>null</code> restores the original) without converting again.
     link: /usage/events
     linkText: Events
   - title: Blend animations instead of cutting

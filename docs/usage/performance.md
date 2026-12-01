@@ -69,7 +69,7 @@ the pose is all you need, call `stop()` on the player through the ref instead.
 
 ## What a part follower adds
 
-`useSsPartTransform`, and so every `<SpriteStudioPartAnchor>`, reads its part
+`useSsPartTransform`, and so every [`<SpriteStudioPartAnchor>`](../components.md#spritestudiopartanchor), reads its part
 on the frames the player shows: right after the view or the scene draws one,
 inside that same loop. Each read is one `getPartTransform` call across the JSI
 boundary (the name is resolved once per animation), and the shared value is

@@ -28,8 +28,9 @@ instead, see the [Build Guide](../development/build.md).
 
 Not supported: **Expo Go** (see step 3) and Windows / tvOS / visionOS.
 
-**On web nothing draws** — but adding this package does not break a web build,
-so an app shipping web as well as native is fine. For SpriteStudio on the web
+**On web the package has no implementation.** A web build still succeeds, but rendering one of its
+components there throws, so an app that also ships web renders the player only on native (behind a
+`Platform.OS !== 'web'` check). For SpriteStudio on the web
 use [SpriteStudio Player for Web](https://github.com/cri-middleware/SSPlayerForWeb) instead.
 Full detail in [Limitations & Scope](../limitations.md).
 
@@ -56,8 +57,13 @@ dev menu still work; what you give up is scanning a QR code into someone else's
 binary.
 
 **Android's `minSdkVersion` has to be 26**, React Native Skia 3's floor, and React Native projects
-default lower. Before the first build, add this entry to the `plugins` array in `app.json`
-(`npx expo install expo-build-properties`):
+default lower. Before the first build, install `expo-build-properties`:
+
+```bash
+npx expo install expo-build-properties
+```
+
+and add this entry to the `plugins` array in `app.json`:
 
 ```json
 {
@@ -70,7 +76,7 @@ default lower. Before the first build, add this entry to the `plugins` array in 
 ```
 
 The first build comes once a pack is in place: [Quick Start](./quickstart.md) ships one, builds
-the app and plays it, and autolinking picks the package up on both platforms.
+the app and plays it — it adds this package's own entry to the same `plugins` array, beside this one — and autolinking picks the package up on both platforms.
 [Preparing assets](./assets.md) explains the conversion behind it.
 
 ## Troubleshooting the install

@@ -13,8 +13,8 @@ clocks.
 import { SpriteStudioScene, SpriteStudioSprite } from 'react-native-spritestudio'
 
 <SpriteStudioScene style={{ flex: 1 }}>
-  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={100} y={200} />
-  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={260} y={200} speed={0.5} />
+  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={0} y={100} width={180} height={135} />
+  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={180} y={100} width={180} height={135} speed={0.5} />
 </SpriteStudioScene>
 ```
 
@@ -55,6 +55,7 @@ place the animation's own origin — wherever the author put it in the editor.
 ## Pausing the whole scene
 
 ```tsx
+// backgrounded: your own state, for instance from React Native's AppState
 <SpriteStudioScene paused={backgrounded}>
 ```
 
@@ -66,7 +67,11 @@ player; this stops the tick that drives them all.
 
 ```tsx
 const ref = useRef<SpriteStudioSpriteRef>(null)
-ref.current?.player?.setAnimation('attack')
+
+<SpriteStudioSprite ref={ref} source={SsAssets['Ringo/Ringo']} x={0} y={100} width={180} height={135} />
+
+// later, once the pack has loaded:
+ref.current?.player?.setAnimation('attack1')
 ref.current?.player?.play() // setAnimation selects; play() starts it
 ```
 

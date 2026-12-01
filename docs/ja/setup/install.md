@@ -24,7 +24,7 @@ description: このパッケージが自分のアプリに合うか、入れ方�
 
 対象外：**Expo Go**（手順 3 を参照）と Windows / tvOS / visionOS。
 
-**web では何も描画されません** — ただしこのパッケージを追加しても web ビルドは壊れないので、native に加えて web も出荷するアプリで問題は起きません。web 上の SpriteStudio には代わりに [SpriteStudio Player for Web](https://github.com/cri-middleware/SSPlayerForWeb) を使ってください。詳細は[制約と適用範囲](../limitations.md)にあります。
+**web にはこのパッケージの実装がありません。** web ビルドは通りますが、そこでコンポーネントを描画すると例外になります。web も出荷するアプリでは、プレイヤーを native でだけ描画してください（`Platform.OS !== 'web'` の判定の中で）。web 上の SpriteStudio には代わりに [SpriteStudio Player for Web](https://github.com/cri-middleware/SSPlayerForWeb) を使ってください。詳細は[制約と適用範囲](../limitations.md)にあります。
 
 ## 2. インストールする
 
@@ -41,7 +41,13 @@ npx expo install react-native-spritestudio react-native-skia react-native-nitro-
 **Expo Go では実行できません。** Expo Go に含まれるネイティブモジュールは固定されており、このパッケージはその中にありません。したがって **development build** が必要です。
 Fast Refresh も開発メニューもそのまま使えます。失うのは、QR コードを読んで他人のバイナリで動かせる手軽さです。
 
-**Android の `minSdkVersion` は 26 にします。** React Native Skia 3 の下限で、React Native のプロジェクトの既定値はこれより低いためです。最初のビルドの前に、`app.json` の `plugins` 配列へ次の項目を追加してください（`npx expo install expo-build-properties`）。
+**Android の `minSdkVersion` は 26 にします。** React Native Skia 3 の下限で、React Native のプロジェクトの既定値はこれより低いためです。最初のビルドの前に、`expo-build-properties` を入れます。
+
+```bash
+npx expo install expo-build-properties
+```
+
+そして `app.json` の `plugins` 配列へ次の項目を追加してください。
 
 ```json
 {
@@ -53,7 +59,7 @@ Fast Refresh も開発メニューもそのまま使えます。失うのは、Q
 }
 ```
 
-最初のビルドは、パックを置いてからです。[クイックスタート](./quickstart.md)でパックを同梱し、アプリをビルドして再生します。autolinking が両プラットフォームでパッケージを拾います。変換の仕組みは[アセットの準備](./assets.md)にあります。
+最初のビルドは、パックを置いてからです。[クイックスタート](./quickstart.md)でパックを同梱し、アプリをビルドして再生します（このパッケージ自身の項目を、同じ `plugins` 配列のこの項目の隣に足します）。autolinking が両プラットフォームでパッケージを拾います。変換の仕組みは[アセットの準備](./assets.md)にあります。
 
 ## インストール時のトラブルシューティング
 

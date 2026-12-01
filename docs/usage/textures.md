@@ -25,7 +25,8 @@ per texture, so a pack that mixes the two is fine.
 ## Replacing a texture
 
 The `textures` prop puts your own atlas in front of the pack's — a palette swap,
-a skin, a character recoloured without re-exporting:
+a skin, a character recoloured without converting again. The replacement has to match the original
+image's **size and layout**, since the cells keep their rectangles in the original's pixels:
 
 ```tsx
 <SpriteStudioView
@@ -40,11 +41,15 @@ common case and the one where you would otherwise have to know a name only the
 it, **without** the `.ssce` extension:
 
 ```tsx
+// Ringo has one cellmap, Ringo; Effects stands for a second one in a pack of your own
 textures={{
   Ringo: require('./ringo-winter.png'),
   Effects: { uri: 'https://cdn.example.com/effects.png' },
 }}
 ```
+
+A key the pack has no cellmap for is skipped, with a warning only in a development build;
+`player.cellmapNames()` lists the names.
 
 ::: info `require()` is allowed here, and nowhere else
 A *pack* cannot be named with one — it is a directory, and Metro does not ship
@@ -71,8 +76,8 @@ ref.current?.player?.setCellmapTexture('Ringo', winterAtlas)   // swap
 ref.current?.player?.setCellmapTexture('Ringo', null)          // back to the pack's own
 ```
 
-`winterAtlas` is a Skia `SkImage` — what `useSsTextures` hands back, or one you decoded yourself — not a
-`require()` or a URI. The player references it and never disposes it, so keep it alive for as long as
+`winterAtlas` is a Skia `SkImage` — one entry of what `useSsTextures` hands back (a map from cellmap
+name to image, `''` for a bare source), or one you decoded yourself — not a `require()` or a URI. The player references it and never disposes it, so keep it alive for as long as
 it is in effect.
 
 This is what an avatar system is built on: one animation, and a wardrobe of

@@ -62,9 +62,10 @@ itself beyond the canvas they share.
 import { SpriteStudioScene, SpriteStudioSprite } from 'react-native-spritestudio'
 import { SsAssets } from './ss-assets' // the typed manifest from Quick Start
 
+// backgrounded: your own state, for instance from React Native's AppState
 <SpriteStudioScene style={{ flex: 1 }} paused={backgrounded}>
-  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={100} y={200} />
-  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={260} y={200} z={1} />
+  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={0} y={100} width={180} height={135} />
+  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={180} y={100} width={180} height={135} z={1} />
 </SpriteStudioScene>
 ```
 
@@ -131,6 +132,10 @@ import { SpriteStudioButton } from 'react-native-spritestudio-ui'
 
 <SpriteStudioButton source="ss/ui/start.ssab" accessibilityLabel="Start" onPress={start} />
 ```
+
+`ss/ui/start.ssab` stands for a button of your own with labels named after the states, and `start` for
+your handler. It comes from its own package, `npx expo install react-native-spritestudio-ui`; Ringo, which
+has no such labels, works through `clips` ([UI buttons](./usage/ui.md)).
 
 | Prop | |
 |---|---|

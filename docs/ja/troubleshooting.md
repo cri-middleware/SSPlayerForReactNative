@@ -5,7 +5,7 @@ description: 何も描かれない、パーツが欠ける、再生が止まっ�
 
 # トラブルシューティング
 
-ここでの失敗のほとんどは、外から見ると同じに見えます — **空白の矩形**です。このページはそれを原因ごとに切り分けます。まずコンソールを確認してください。いくつかはパッケージ自身が名指しで警告しますし、開発ビルドではテクスチャの警告が見つからなかったファイル名をそのまま出します。
+ここでの失敗のほとんどは、外から見ると同じに見えます — **空白の矩形**か、いつまでも消えないプレースホルダーです。このページはそれを原因ごとに切り分けます。まずコンソールを確認してください。いくつかはパッケージ自身が名指しで警告しますし、開発ビルドではテクスチャの警告が見つからなかったファイル名をそのまま出します。
 
 ## そもそも何も描かれない
 
@@ -38,13 +38,13 @@ description: 何も描かれない、パーツが欠ける、再生が止まっ�
 ## パーツが欠けるか、何も描かれない {#a-part-is-missing-or-nothing-draws}
 
 どちらも規模が違うだけで同じ原因です — **テクスチャが解決できなかった**のです。テクスチャの無いバッチはスキップされるので、アトラスが 1 つ欠ければパーツが
-1 つ欠け、テクスチャを 1 つも解決できなかったパックは何も描きません。
+1 つ欠けます。テクスチャを 1 つも解決できなかったパックは準備完了にならず、ビューは `placeholder` を表示し続け、`<SpriteStudioPartAnchor>` の子もマウントしません。それでも `onLoad` は発火し、`onError` は発火しません。
 
 開発ビルドでは、パッケージが既に警告を出しています。
 
 ```
-react-native-spritestudio: 'ss/Ringo/Ringo.ssab' resolved 1/2 textures.
-Missing: characters/effects.png. Those parts will not draw.
+react-native-spritestudio: 'ss/Ringo/Ringo.ssab' resolved 0/1 textures.
+Missing: Ringo.png. Those parts will not draw.
 ```
 
 本番では自分で読みます。
@@ -83,15 +83,15 @@ Instance パーツは**外部パックを名前で**参照します。テクス�
 react-native-spritestudio: no part called 'hatt' in 'walk' — its override is ignored.
 ```
 
-名前が正しいのに少し経つと元に戻ってしまう場合は `priority` です —
-[パーツの上書き](./usage/parts.md#how-long-an-override-lasts)を参照してください。
+名前が正しければ、パーツの種類を確かめてください。`color` は通常パーツに、`cell` は通常パーツとマスクパーツにしか効かず、それ以外のパーツでは警告なしに何も起きません（[パーツのオーバーライド](./usage/parts.md)）。いったん効いたあと、アニメの次のキーで元に戻る場合は、`priority: SsOverridePriority.overwriteOnNextKeyframe` を指定しています —
+[オーバーライドの持続](./usage/parts.md#how-long-an-override-lasts)を参照してください。
 
 ## 再生が途中で固まった {#the-animation-froze-mid-play}
 
 **ハンドラ内の例外はクロックを止めます。** イベントは `advance()` の中から配送され、それはフレームループの中で走ります。つまり `onUserData` / `onAudio` / `onSignal`
 ハンドラからの throw はアニメーションを止めます — シーンの中であれば、そのすべてのスプライトを止めます。
 
-これは意図的です。その例外はあなたのものであり、ここで握りつぶされるのではなく、あなたのエラー処理へ届きます。そうしたくない場合はハンドラの中身を try で包んでください。
+これは意図的です。その例外はあなたのものであり、ここで握りつぶされるのではなく、ビュー（またはシーン）の `onError` プロップへ、無ければ「the frame loop stopped」として `console.error` へ届きます。クロックは、ビューがマウントし直されるか新しいプレイヤーを得るまで止まったままです。そうしたくない場合はハンドラの中身を try で包んでください。
 
 ## シークしたら全部消えた
 
@@ -120,7 +120,7 @@ Rust コアは 32 ビット `x86` スライスを提供していません。conf
 
 ### ネイティブ側を修正したのに何も変わらない
 
-Android には、ソースの修正後も生き残るキャッシュが 2 つあります。
+パッケージをソースからビルドしているとき、Android には修正後も生き残るキャッシュが 2 つあります。
 `android/build/generated/autolinking/` と
 `android/app/build/generated/autolinking/` です。両方削除してください。
 

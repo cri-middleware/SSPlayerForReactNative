@@ -12,8 +12,9 @@ Reanimated は peer 依存で、`useSsPartTransform` は `SharedValue` を返し
 `<SpriteStudioView>` はごく普通の React Native ビューです。アニメーション全体を移動・フェード・拡縮させたいなら、外側を包むだけです。特別なことは何も要らず、再生には一切関係しません。
 
 ```tsx
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 
+const visible = useSharedValue(true)
 const style = useAnimatedStyle(() => ({
   opacity: withTiming(visible.value ? 1 : 0),
   transform: [{ translateY: withTiming(visible.value ? 0 : 40) }],
@@ -31,6 +32,9 @@ const style = useAnimatedStyle(() => ({
 自分のコードの中で両者が出会う唯一の場所です。`useSsPartTransform` はプレイヤーが新しいフレームを見せるたびにパーツをサンプリングして shared value に公開するので、React のビューが再レンダリングなしにパーツへ乗れます。ビューの `children` の中では、`useSsViewPlayer()` が渡すべきプレイヤーです。
 
 ```tsx
+import Animated, { useAnimatedStyle } from 'react-native-reanimated'
+import { SpriteStudioView, useSsPartTransform, useSsViewPlayer } from 'react-native-spritestudio'
+
 function HealthBar() {
   const player = useSsViewPlayer()
   const transform = useSsPartTransform(player, 'head')
@@ -43,7 +47,9 @@ function HealthBar() {
     ],
   }))
 
-  return <Animated.View style={[styles.healthBar, barStyle]} pointerEvents="none" />
+  // ビューの左上に置き、transform でパーツの位置へ運ぶ
+  const base = { position: 'absolute', left: 0, top: 0, width: 60, height: 8, backgroundColor: 'red' } as const
+  return <Animated.View style={[base, barStyle]} pointerEvents="none" />
 }
 
 <SpriteStudioView source={…} style={{ flex: 1 }}>

@@ -26,9 +26,16 @@ description: 再生・一時停止・シーク・方向・ループ — 宣言�
 ## 命令的な側
 
 ```tsx
+import { useRef } from 'react'
+import { SpriteStudioView, type SpriteStudioViewRef } from 'react-native-spritestudio'
+
 const ref = useRef<SpriteStudioViewRef>(null)
 
-ref.current?.player?.setAnimation('attack')
+<SpriteStudioView ref={ref} source={SsAssets['Ringo/Ringo']} />
+
+// あとで、パックの読み込みが終わってから:
+ref.current?.player?.setAnimation('attack1')
+ref.current?.player?.play()
 ref.current?.player?.seek(12)
 ref.current?.player?.setSpeedScale(0.5)
 ```
@@ -36,7 +43,7 @@ ref.current?.player?.setSpeedScale(0.5)
 | | |
 |---|---|
 | `play()` / `pause()` / `resume()` / `stop()` | 下の「4 つの動詞」を参照。 |
-| `seek(frameNo)` | 再生ヘッドを移動します。 |
+| `seek(frameNo)` | 再生ヘッドを移動します。小数も指定できます。再生ヘッドは小数なので、`frameNo` を読み返すときは `===` ではなく範囲で比べてください。 |
 | `setAnimation(name)` | 別のアニメーションを選択し、先頭フレームで待機させます。**再生は始めません** — `play()` を呼んでください。その名前が無ければ `false` を返し、すでに設定済みのアニメーションなら何もしません。 |
 | `setSpeedScale(rate)` / `setLoopCount(loops)` | prop と同等のもの。 |
 | `setAnimationSection(start, end)` | 現在のアニメーションの再生範囲を `start` から `end` までのフレームに制限します（両端を含みます）。範囲外の値（`-1` など）を渡すと、その側はアニメーションの端になります。両端が範囲内で `end` が `start` より前なら何も変えず、`false` を返して警告します。`setAnimation` を跨いでは保持されません。 |
@@ -65,11 +72,17 @@ ref.current?.player?.setSpeedScale(0.5)
 
 `isPlayingForward` だけは性質が異なります。これはプレイヘッドが実際にどちら向きに進んでいるかであり、`setPlaybackDirection` で設定した向きとは**別物**です — ピンポン再生の戻りの脚では、設定上の向きは forward のままでも実際には後ろ向きに進みます。音声はこれでゲートしてください。SpriteStudio に逆再生音声は無いため、後ろ向きの脚で跨いだキーは鳴らすべきものではありません。
 
-```ts
-player.onAudio = (e) => {
-  if (player.isPlayingForward) mySoundBank.play(e.soundName, e.loopNum)
-}
+```tsx
+<SpriteStudioView
+  ref={ref}
+  source={SsAssets['Ringo/Ringo']}
+  onAudio={(e) => {
+    if (ref.current?.player?.isPlayingForward) mySoundBank.play(e.soundName, e.loopNum)
+  }}
+/>
 ```
+
+`player.onAudio` に代入するのではなく、`onAudio` プロップを使ってください。ビューはイベントのプロップが変わるたびにそのフィールドを自分で設定し直したり消したりするので、そこへ代入したハンドラは失われます。
 
 ## play・pause・resume・stop は 4 つの別々の動詞です
 
@@ -108,7 +121,7 @@ player.setPlaybackDirection(SsPlaybackDirection.backward, SsPlaybackStyle.pingPo
 
 ## アニメを切り替えると何がリセットされるか {#what-setup-animation-resets}
 
-アニメーションを設定すると、ループ回数・再生区間と、`permanent` ではないパーツのオーバーライドがリセットされます。速度・フレームレートの上書き・フレームスキップ・方向とスタイルは引き継がれます。それに加えて `SpriteStudioPlayer` は、新しく設定されたアニメーションに自分の設定を再適用します（速度、ループ回数、フレームスキップ、サブフレーム、フレームレートの上書き、方向、スタイル、`parts` マップ全体）。そのため新しいアニメーションは、最後に設定した内容で立ち上がります。再生中かどうかは含まれません。切り替えた直後のアニメーションは先頭フレームで止まっているので、`play()` を呼んでください。`animation` prop なら、`playing` が true の間はこれをコンポーネントが行います。
+アニメーションを設定すると、ループ回数・再生区間と、`permanent` ではないパーツのオーバーライド（[パーツのオーバーライド](./parts.md)）がリセットされます。速度・フレームレートの上書き・フレームスキップ・方向とスタイルは引き継がれます。それに加えて `SpriteStudioPlayer` は、新しく設定されたアニメーションに自分の設定を再適用します（速度、ループ回数、フレームスキップ、サブフレーム、フレームレートの上書き、方向、スタイル、`parts` マップ全体）。そのため新しいアニメーションは、最後に設定した内容で立ち上がります。再生中かどうかは含まれません。切り替えた直後のアニメーションは先頭フレームで止まっているので、`play()` を呼んでください。`animation` prop なら、`playing` が true の間はこれをコンポーネントが行います。
 
 これを知る必要があるのは、驚いたときだけです。速度を設定して*その後で*アニメーションを切り替えても安全です。再適用はセットアップの後に行われるからです。
 

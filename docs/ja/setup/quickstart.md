@@ -5,7 +5,7 @@ description: 変換したパックを Expo の config plugin で同梱し、そ�
 
 # クイックスタート
 
-満たすべき条件は 2 つです。パックが端末に届いていること、そしてコンポーネントがそれを名指ししていることです。
+満たすべき条件は 2 つです。パックが端末に届いていること、そしてコンポーネントがそれを名指ししていることです。このドキュメントで*パック*と言うときは、1 つの `.ssab`（SpriteStudio プロジェクトのアニメーションパック `.ssae` 1 つ分）と、それが指す隣のファイル（テクスチャなど）のことです。コンバータはプロジェクトごとにそれをまとめたフォルダを書き出します。Ringo のフォルダには `Ringo.ssab` と `Ringo_tyu.ssab` が入ります。
 
 ::: info SpriteStudio の用語
 パーツ、セルマップ、ラベルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
@@ -13,7 +13,7 @@ description: 変換したパックを Expo の config plugin で同梱し、そ�
 
 ## 1. パックを同梱する
 
-`.sspj` は、ブラウザで開く [ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/) で変換します。プロジェクト名のフォルダが ZIP に入って出力され、その中に `.ssab` とテクスチャがあります。ほかのコンバータと、パックがディレクトリである理由は [アセットの準備](./assets.md) にあります。
+プロジェクトは、ブラウザで開く [ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/) で変換します。渡すのはプロジェクトのフォルダ（`.sspj` があるフォルダ。サンプルなら展開した Ringo のフォルダ）です。プロジェクト名のフォルダが ZIP に入って出力され、その中に `.ssab` とテクスチャがあります。ほかのコンバータと、パックがディレクトリである理由は [アセットの準備](./assets.md) にあります。
 
 ::: tip SpriteStudio のデータが手元に無くても始められます
 [公式のサンプルデータ](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/)がそのまま使えます。キャラクターなら
@@ -64,6 +64,8 @@ export function Character() {
   )
 }
 ```
+
+`wait1` は Ringo のアニメーションの 1 つです。パックに入っている名前は `player.getAnimationNames()` で取れます。`animation` を省略すると、先頭のアニメーションを再生します。
 
 統合はこれで全部です。テクスチャは付いてきます。**Reference** パックならローダーが各
 `image_path` を `.ssab` の隣で解決し、**Embedded** パックならファイル内から読み出します。[アセットの準備](./assets.md#reference-and-embedded-packs)を参照してください。

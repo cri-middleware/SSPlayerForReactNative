@@ -5,8 +5,8 @@ description: Nothing draws, a part is missing, the animation stopped — told ap
 
 # Troubleshooting
 
-Most failures here look identical from the outside: **a blank rectangle**. This
-page separates them by cause. Check the console first — the package warns for
+Most failures here look identical from the outside: **a blank rectangle**, or a placeholder that
+never goes away. This page separates them by cause. Check the console first — the package warns for
 several of these by name, and in a dev build the texture warning names the exact
 files it could not find.
 
@@ -53,13 +53,15 @@ so a rebuild is enough — you do not need a fresh `prebuild`.
 
 Both are the same fault at different scales: **a texture did not resolve**.
 A batch with no texture is skipped, so one missing atlas is one
-missing part and a pack that resolved none of its textures draws nothing.
+missing part. A pack that resolved none of its textures never becomes ready: the view keeps showing
+its `placeholder` and mounts no `<SpriteStudioPartAnchor>` children, though `onLoad` still fires and
+`onError` does not.
 
 In a dev build the package already warns:
 
 ```
-react-native-spritestudio: 'ss/Ringo/Ringo.ssab' resolved 1/2 textures.
-Missing: characters/effects.png. Those parts will not draw.
+react-native-spritestudio: 'ss/Ringo/Ringo.ssab' resolved 0/1 textures.
+Missing: Ringo.png. Those parts will not draw.
 ```
 
 In production, read it yourself:
@@ -104,8 +106,11 @@ The name is checked against the **current animation**, and a miss warns:
 react-native-spritestudio: no part called 'hatt' in 'walk' — its override is ignored.
 ```
 
-If the name is right and the override still reverts a moment later, it is
-`priority` — see [Part overrides](./usage/parts.md#how-long-an-override-lasts).
+If the name is right, check the part's kind: `color` reaches only normal parts and `cell` only normal
+and mask parts, and on any other part they do nothing without a warning
+([Part overrides](./usage/parts.md)). If the override shows and then reverts at the animation's next
+key, it was given `priority: SsOverridePriority.overwriteOnNextKeyframe` — see
+[How long an override lasts](./usage/parts.md#how-long-an-override-lasts).
 
 ## The animation froze mid-play
 
@@ -114,8 +119,10 @@ inside `advance()`, which runs in the frame loop, so a throw from your
 `onUserData` / `onAudio` / `onSignal` handler stops the animation — and in a
 scene, every sprite in it.
 
-That is deliberate: the exception is yours and it reaches your error path rather
-than being swallowed here. Wrap the handler body if you would rather it did not.
+That is deliberate: the exception is yours, and it goes to the view's (or the scene's) `onError`
+prop, or to `console.error` as "the frame loop stopped" without one, rather than being swallowed. The
+clock stays stopped until the view remounts or gets a new player. Wrap the handler body if you would
+rather it did not.
 
 ## Everything vanished after a seek
 
@@ -149,7 +156,7 @@ The Rust core ships no 32-bit `x86` slice. The config plugin narrows
 
 ### You fixed the native side and nothing changed
 
-Two Android caches survive a source fix: `android/build/generated/autolinking/`
+When you build the package from its source, two Android caches survive a fix: `android/build/generated/autolinking/`
 and `android/app/build/generated/autolinking/`. Delete both.
 
 ## The web bundle throws

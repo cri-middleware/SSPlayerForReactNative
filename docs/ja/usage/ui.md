@@ -46,6 +46,8 @@ import { SpriteStudioButton } from 'react-native-spritestudio-ui'
 />
 ```
 
+`ss/ui/start.ssab` とその `button` アニメーション、`face` パーツは、状態の名前のラベルを付けたボタン用のアニメを指しています。`start` は自分のハンドラです。Ringo にはそうしたラベルが無いので、Ringo で試すときは [`clips`](#a-clip-in-place-of-a-label) で状態ごとに Ringo のアニメを割り当ててください。
+
 アニメーションを読み込んで配置するビューの props（`source`・`textures`・`animation`・`fit`・`align`・`frame`・`style`・`placeholder`・イベントのコールバックなど）と、`<Pressable>` の props（`onPress`・`onLongPress`・`disabled`・`testID` など）を受け取ります。`animation` は状態のラベルを読むアニメーションで、省略するとパックが読み込み時に選ぶアニメーションです。
 
 再生はボタンが握ります。`playing`・`loop`・`transitionMs` はここでは props にありません。`ref.current.player` はビューのプレイヤーで、読むためのものです。再生や停止には使わないでください。
@@ -91,6 +93,8 @@ prop を渡さなければ、OS の設定（iOS の「視差効果を減らす�
 ```ts
 import { SsUiStateDriver, ssUiStateOf } from 'react-native-spritestudio-ui'
 
+// player: ビューのプレイヤー。onLoad か ref から取る
+// pressed, hovered, focused, disabled, reducedMotion: 自前のコントロールが持つ状態
 const driver = new SsUiStateDriver(player, { animation: 'button' })
 driver.show(ssUiStateOf({ pressed, hovered, focused, disabled }), reducedMotion)
 ```

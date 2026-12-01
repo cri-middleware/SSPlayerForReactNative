@@ -16,15 +16,19 @@ import { SpriteStudioView, SsBlendOp } from 'react-native-spritestudio'
 <SpriteStudioView
   source={SsAssets['Ringo/Ringo']}
   parts={{
-    body: { color: '#ff3366', blendOp: SsBlendOp.mix },
-    hat: { hide: true },
+    body: { color: '#ff3366', blendOp: SsBlendOp.mul },
+    apple: { hide: true },
   }}
 />
 ```
 
-The map is keyed by the **part name as the artist authored it**. A name the
-current animation does not carry warns to the console and is skipped, so a typo
-says so rather than quietly doing nothing.
+The map is keyed by the **part name as the artist authored it** — `player.partNames()` lists them. A
+name the current animation does not carry warns to the console and is skipped, so a typo says so rather
+than quietly doing nothing.
+
+`color` applies to normal parts, and `cell` to normal and mask parts. On any other kind — a mesh part, a
+null part, a bone — they do nothing, and nothing warns; `hide` works on every part. In Ringo, `body`,
+`apple` and the eyes are normal parts, while `head`, the ears and the limbs are mesh parts.
 
 ### What one part may say
 
@@ -36,7 +40,7 @@ override is a patch, not a replacement.
 | `hide` | `boolean` | `true` force-hides the part. `false`, like omitting the key, clears this player's hide override, so the animation's own hide applies again; it does not show a part the animation hides. |
 | `cascade` | `boolean` | Whether a `hide: true` reaches descendants. Default `false` — a keyframed hide never cascades in SpriteStudio, so cascading is the opt-in. |
 | `color` | `string \| number` | A tint. Anything Skia parses (`'#f00'`, `'rgba(255,0,0,.5)'`) or a packed `0xRRGGBBAA` number. |
-| `blendOp` | `SsBlendOpValue` | How the tint combines: `SsBlendOp.mix` / `.mul` / `.add` / `.sub`. Default `mix`. |
+| `blendOp` | `SsBlendOpValue` | How the tint combines: `SsBlendOp.mix` / `.mul` / `.add` / `.sub`. Default `mix`, which replaces the part's colour outright (an override applies at full strength); `mul` keeps the art's shading. |
 | `cell` | `SsCellRef` | Swap which cell the part samples. |
 | `priority` | `SsOverridePriorityValue` | For `color` and `cell`: how long the override outlives the timeline (below). `hide` has none: it always beats the animation's keys and is cleared when another animation is set up. |
 
@@ -47,13 +51,13 @@ wants the packed number itself.
 
 ### Swapping a cell
 
-`cell` points the part at a different image in the atlas. Both names are the
-ones the `.ssab` carries, and the cellmap is named **without** its `.ssce`
-extension:
+`cell` points the part at a different cell of the cellmap — a different region of its image. Both
+names are the ones the `.ssab` carries (`player.cellmapNames()` and `player.cellNames(cellmap)` list
+them), and the cellmap is named **without** its `.ssce` extension:
 
 ```tsx
 parts={{
-  face: { cell: { cellmap: 'Ringo', cell: 'face_angry' } },
+  body: { cell: { cellmap: 'Ringo', cell: 'effect3' } },
 }}
 ```
 
@@ -72,7 +76,7 @@ image.
 
 `priority` applies to `color` and `cell` and defaults to `SsOverridePriority.holdUntilNextAnimation`.
 
-What makes a map carrying `hat: { hide: true }` mean "the hat is hidden for
+What makes a map carrying `apple: { hide: true }` mean "the apple is hidden for
 as long as the prop says so" is not the priority but the replay: as below, the
 map is re-applied onto every newly set-up animation.
 
@@ -84,7 +88,9 @@ map is re-applied onto every newly set-up animation.
 
 Overrides are replayed onto each newly set-up animation whatever the priority,
 because setting up an animation resets the override layer along with everything else —
-see [Transport](./transport.md#what-setup-animation-resets).
+see [Transport](./transport.md#what-setup-animation-resets). Through the prop, then,
+`holdUntilNextAnimation` and `permanent` look the same. A crossfade (`transitionMs` above 0) sets nothing
+up, so it keeps every override.
 
 ## Following a part
 

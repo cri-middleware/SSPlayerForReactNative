@@ -37,7 +37,14 @@ description: SpriteStudioView の prop、source に指定できるもの、そ�
 `playing`・`speed`・`loop` は宣言的な prop です。`loop={0}` は無限、`loop={1}` は 1 回だけ再生します。命令的に操作する場合は、ref からプレイヤーに到達します。
 
 ```tsx
+import { useRef } from 'react'
+import { SpriteStudioView, type SpriteStudioViewRef } from 'react-native-spritestudio'
+
 const ref = useRef<SpriteStudioViewRef>(null)
+
+<SpriteStudioView ref={ref} source={SsAssets['Ringo/Ringo']} />
+
+// あとで、パックの読み込みが終わってから（ハンドラの中や onLoad から）:
 ref.current?.player?.setAnimation('walk')
 ref.current?.player?.play() // setAnimation は選ぶだけ。開始は play()
 ```
@@ -81,14 +88,14 @@ ref.current?.player?.play() // setAnimation は選ぶだけ。開始は play()
 | `frameScope` | 代わりにボックスを計測します。`'animation'` は再生中のものを走査し、`'pack'` はファイル内の全アニメーションの和を取ります。省略すると計測しません。 |
 | `measureFrames` | 走査の上限。既定は `0` で、作成時の 1 サイクル分です。 |
 
-計測はタダではありません。アニメーションを走査し、1 フレームずつベイクします。キャンバスに収まっていない絵のためのものです — このリポジトリの `Shape`（幅 320）は `x[-248, 132]` に描かれます。`frameScope: 'pack'` はアニメーションごとの走査コストがかかり、描画も小さくなります。`Ringo` の `attack1` は 383×527（プレイヤーローカル単位）ですが、パック全体の和は約 1030×878 です。`dead` アニメーションがキャラクターを画面のほとんど右まで滑らせるためです。
+計測はタダではありません。アニメーションを走査し、1 フレームずつベイクします。キャンバスに収まっていない絵のためのものです — example アプリの `overall/Shape`（幅 320）は `x[-248, 132]` に描かれます。`frameScope: 'pack'` はアニメーションごとの走査コストがかかり、描画も小さくなります。`Ringo` の `attack1` は 383×527（プレイヤーローカル単位）ですが、パック全体の和は約 1030×878 です。`dead` アニメーションがキャラクターを画面のほとんど右まで滑らせるためです。
 
 ## 最初のフレーム
 
 パックがロードされ、**かつ少なくとも 1 つのテクスチャが登録される**まで、描画できるものはありません。すべてのバッチがスキップされるので、そこで空白の矩形を見せるのは誠実ではありません。
 
 ```tsx
-<SpriteStudioView source={…} placeholder={<ActivityIndicator />} />
+<SpriteStudioView source={SsAssets['Ringo/Ringo']} placeholder={<ActivityIndicator />} />
 ```
 
 `onLoad` はパックの準備ができたときに発火し、プレイヤーを渡します。`getAnimationNames()` は ref なしでそこで読めます。`onError` は準備できなかったときに発火し、渡していなければエラーは `console.error` に出ます。この待ち時間を気にならない程度まで短くする方法が
