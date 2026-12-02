@@ -1127,7 +1127,7 @@ export interface SsRuntime
    * Decodes `image` on a worker thread if it is still encoded, and swaps the
    * decoded pixels into it.
    *
-   * `Skia.Image.MakeImageFromEncoded` returns an image that decodes the first
+   * `Skia.Image.MakeFromEncoded` returns an image that decodes the first
    * time it is drawn, and a large atlas stalls the thread rendering the canvas
    * for tens of milliseconds. Decoded here, the image keeps its pixels
    * (width × height × 4 bytes) for as long as it lives. Leave the image alone

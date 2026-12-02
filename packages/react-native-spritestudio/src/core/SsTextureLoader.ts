@@ -166,7 +166,7 @@ export class SsTextureLoader {
       const bytes = readEmbedded(texture.textureHash)
       const image =
         bytes.byteLength > 0
-          ? Skia.Image.MakeImageFromEncoded(Skia.Data.fromBytes(new Uint8Array(bytes)))
+          ? Skia.Image.MakeFromEncoded(Skia.Data.fromBytes(new Uint8Array(bytes)))
           : null
       if (image != null) return decodeOffThread(image)
     }
@@ -175,7 +175,7 @@ export class SsTextureLoader {
     if (texture.imagePath.length === 0 || baseUri == null) return null
     try {
       const data = await loadImageData(resolveAgainst(baseUri, texture.imagePath))
-      const image = Skia.Image.MakeImageFromEncoded(data)
+      const image = Skia.Image.MakeFromEncoded(data)
       return image == null ? null : await decodeOffThread(image)
     } catch {
       return null

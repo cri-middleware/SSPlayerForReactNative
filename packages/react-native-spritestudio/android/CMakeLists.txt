@@ -134,13 +134,19 @@ if(DEFINED RNSKIA_TARGET)
   #
   # Order matters: the archive has to come after the prefab target below, or the
   # linker satisfies everything from the archive and there really are two Skias.
-  # RN Skia's own dependency, so it sits in the node_modules that holds RN Skia:
-  # the hoisted tree under npm, RN Skia's store entry under pnpm.
-  get_filename_component(RNSKIA_NODE_MODULES "${RNSKIA_ROOT}/.." ABSOLUTE)
-  set(SKIA_ARCHIVE "${RNSKIA_NODE_MODULES}/react-native-skia-graphite-android/libs/${ANDROID_ABI}/libskia.a")
-  if(NOT EXISTS "${SKIA_ARCHIVE}")
-    message(FATAL_ERROR "SsPlayer: libskia.a not found at ${SKIA_ARCHIVE}")
+  #
+  # The archive is the one RN Skia links, found the way its own build finds it:
+  # a local Skia build in libs/android when there is one, otherwise what its
+  # prepareSkiaBinaries task extracts from the release into build/binaries.
+  # Not checked for here: Android Studio configures this project when it syncs,
+  # before that task has run. Gradle runs it before librnskia.so is built, and
+  # linking this module waits on librnskia.so.
+  if(EXISTS "${RNSKIA_ROOT}/libs/android")
+    set(SKIA_LIBS "${RNSKIA_ROOT}/libs/android")
+  else()
+    set(SKIA_LIBS "${RNSKIA_ROOT}/android/build/binaries")
   endif()
+  set(SKIA_ARCHIVE "${SKIA_LIBS}/${ANDROID_ABI}/libskia.a")
   add_library(skia_static STATIC IMPORTED)
   set_target_properties(skia_static PROPERTIES IMPORTED_LOCATION "${SKIA_ARCHIVE}")
 

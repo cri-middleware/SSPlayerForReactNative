@@ -15,7 +15,7 @@ description: このパッケージが自分のアプリに合うか、入れ方�
 |---|---|
 | React Native | `0.88` 系（`0.88.0` 以上）、**New Architecture** |
 | React | `19` 系（`19.3.0` 以上） |
-| React Native Skia | `3` 系（`3.6.1` 以上） |
+| React Native Skia | `3` 系（`3.13.1` 以上） |
 | Reanimated | `4` 系（`4.6.0` 以上） |
 | Expo | SDK 58 |
 | iOS | 15.1+ |
@@ -74,6 +74,6 @@ npx expo install expo-build-properties
 
 ::: details どの Skia と Nitro Modules を使うか
 
-`react-native-skia` は React Native Skia 3（`3.6.1` 以上）です。`@shopify/react-native-skia`（v2）は代わりにならず、同時に入れることもできません。先に削除してください。`react-native-nitro-modules` は `0.37` 系（`0.37.0` 以上）にします。
+`react-native-skia` は React Native Skia 3（`3.13.1` 以上）です。`@shopify/react-native-skia`（v2）は代わりにならず、同時に入れることもできません。先に削除してください。`react-native-nitro-modules` は `0.37` 系（`0.37.0` 以上）にします。
 
 :::

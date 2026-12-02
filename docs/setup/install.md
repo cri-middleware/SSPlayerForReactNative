@@ -19,7 +19,7 @@ instead, see the [Build Guide](../development/build.md).
 |---|---|
 | React Native | `0.88` (from `0.88.0`), **New Architecture** |
 | React | `19` (from `19.3.0`) |
-| React Native Skia | `3` (from `3.6.1`) |
+| React Native Skia | `3` (from `3.13.1`) |
 | Reanimated | `4` (from `4.6.0`) |
 | Expo | SDK 58 |
 | iOS | 15.1+ |
@@ -95,7 +95,7 @@ command in step 2 already does.
 
 ::: details Which Skia, and which Nitro Modules
 
-`react-native-skia` is React Native Skia 3 (`3.6.1` or newer). `@shopify/react-native-skia` (v2) does
+`react-native-skia` is React Native Skia 3 (`3.13.1` or newer). `@shopify/react-native-skia` (v2) does
 not stand in for it and cannot be installed beside it — remove it first. `react-native-nitro-modules`
 must be on the `0.37` line (from `0.37.0`).
 
