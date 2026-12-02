@@ -13,15 +13,15 @@ clocks.
 import { SpriteStudioScene, SpriteStudioSprite } from 'react-native-spritestudio'
 
 <SpriteStudioScene style={{ flex: 1 }}>
-  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={100} y={200} />
-  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={260} y={200} speed={0.5} />
+  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={0} y={100} width={180} height={135} />
+  <SpriteStudioSprite source={SsAssets['Ringo/Ringo']} x={180} y={100} width={180} height={135} speed={0.5} />
 </SpriteStudioScene>
 ```
 
 Unlike a view, a scene has no size of its own: give it `flex: 1` or a `width` and `height`, or its
 canvas is 0 high and nothing draws.
 
-One canvas, one clock, one frame: each player's `advance(dt)` ([the clock](/usage/transport#the-clock))
+One canvas, one clock, one frame: each player's `advance(dt)` ([the clock](./transport.md#the-clock))
 takes its time from outside, so a whole tree can tick off one loop.
 
 A sprite **renders nothing of its own**. Its entire job is to hold a player,
@@ -55,6 +55,7 @@ place the animation's own origin — wherever the author put it in the editor.
 ## Pausing the whole scene
 
 ```tsx
+// backgrounded: your own state, for instance from React Native's AppState
 <SpriteStudioScene paused={backgrounded}>
 ```
 
@@ -66,11 +67,15 @@ player; this stops the tick that drives them all.
 
 ```tsx
 const ref = useRef<SpriteStudioSpriteRef>(null)
-ref.current?.player?.setAnimation('attack')
+
+<SpriteStudioSprite ref={ref} source={SsAssets['Ringo/Ringo']} x={0} y={100} width={180} height={135} />
+
+// later, once the pack has loaded:
+ref.current?.player?.setAnimation('attack1')
 ref.current?.player?.play() // setAnimation selects; play() starts it
 ```
 
-The same player as a view's, with the same [transport](/usage/transport).
+The same player as a view's, with the same [transport](./transport.md).
 
 ::: warning A sprite outside a scene draws nothing
 It warns to the console and renders nothing, rather than silently producing an
@@ -81,5 +86,5 @@ for it to draw into.
 ::: tip One throw stops the whole scene
 Events are delivered inside the scene's single `advance()` pass, so an exception
 from one sprite's handler stops the clock for **every** sprite in the scene —
-see [Troubleshooting](/troubleshooting#the-animation-froze-mid-play).
+see [Troubleshooting](../troubleshooting.md#the-animation-froze-mid-play).
 :::

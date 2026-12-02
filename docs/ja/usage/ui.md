@@ -7,6 +7,10 @@ description: SpriteStudio のアニメーションをボタンにする。ラベ
 
 ボタン・メニュー項目・タイルを SpriteStudio のアニメーションで描きたいアプリ向けのページです。`<SpriteStudioButton>` はボタンになった `<SpriteStudioView>` です。`<Pressable>` がビューの箱を覆い、押下・ホバー・フォーカスのコールバックが立てる状態ごとに、1 つのアニメーションの区間を再生します。
 
+<p align="center">
+  <img src="../../assets/ui-button.webp" width="432" alt="hitParts={['apple']} を付けた SpriteStudioButton の Ringo。体をタップしても何も起きない。りんごを押しているあいだは pressed のクリップ（攻撃）が流れ、離すと onPress が呼ばれる。disabled をオンにすると disabled のクリップ（Ringo が倒れる）に替わり、オフに戻すと待機のループに戻る。">
+</p>
+
 別のパッケージにあるので、アニメーションを再生するだけのアプリには何も入りません。
 
 ```bash
@@ -17,7 +21,7 @@ npx expo install react-native-spritestudio-ui
 
 ## 状態を作る {#authoring-the-states}
 
-状態は 1 つのアニメーションに、状態と同じ名前のラベルとして小文字で置きます。`normal`・`hover`・`pressed`・`disabled`・`focused` です。各状態は、そのラベルから次のラベル（状態の名前かどうかを問いません）の 1 フレーム手前までをループ再生し、最後のラベルはアニメーションの終わりまでです。
+状態は 1 つのアニメーションに、状態と同じ名前の[ラベル](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側)として小文字で置きます。`normal`・`hover`・`pressed`・`disabled`・`focused` です。各状態は、そのラベルから次のラベル（状態の名前かどうかを問いません）の 1 フレーム手前までをループ再生し、最後のラベルはアニメーションの終わりまでです。
 
 | ラベルの無い状態 | 再生するもの |
 |---|---|
@@ -41,6 +45,8 @@ import { SpriteStudioButton } from 'react-native-spritestudio-ui'
   style={{ width: 240, height: 96 }}
 />
 ```
+
+`ss/ui/start.ssab` とその `button` アニメーション、`face` パーツは、状態の名前のラベルを付けたボタン用のアニメを指しています。`start` は自分のハンドラです。Ringo にはそうしたラベルが無いので、Ringo で試すときは [`clips`](#a-clip-in-place-of-a-label) で状態ごとに Ringo のアニメを割り当ててください。
 
 アニメーションを読み込んで配置するビューの props（`source`・`textures`・`animation`・`fit`・`align`・`frame`・`style`・`placeholder`・イベントのコールバックなど）と、`<Pressable>` の props（`onPress`・`onLongPress`・`disabled`・`testID` など）を受け取ります。`animation` は状態のラベルを読むアニメーションで、省略するとパックが読み込み時に選ぶアニメーションです。
 
@@ -66,7 +72,7 @@ import { SpriteStudioButton } from 'react-native-spritestudio-ui'
 
 ## 押せる範囲 {#the-pressable-area}
 
-既定では箱全体が押下を受けます。`hitParts` は指定したパーツの輪郭に、`hitOnArtwork` は輪郭を持つすべてのパーツに絞ります（[パーツの輪郭と当たり判定](/ja/usage/parts#part-outline)）。どれの上でも始まらなかったタッチは押下にならず、ボタンは `pressed` の状態を示しません。
+既定では箱全体が押下を受けます。`hitParts` は指定したパーツの輪郭に、`hitOnArtwork` は輪郭を持つすべてのパーツに絞ります（[パーツの輪郭と当たり判定](./parts.md#part-outline)）。どれの上でも始まらなかったタッチは押下にならず、ボタンは `pressed` の状態を示しません。
 
 絞るのはタッチだけです。キーボードのフォーカスと読み上げからの操作はこれまでどおりボタンに届き、ホバーも箱全体で数えます。ボタンが受けなかったタッチは、ほかの React Native のビューと同じく、後ろにあるビューにも届きません。
 
@@ -87,10 +93,12 @@ prop を渡さなければ、OS の設定（iOS の「視差効果を減らす�
 ```ts
 import { SsUiStateDriver, ssUiStateOf } from 'react-native-spritestudio-ui'
 
+// player: ビューのプレイヤー。onLoad か ref から取る
+// pressed, hovered, focused, disabled, reducedMotion: 自前のコントロールが持つ状態
 const driver = new SsUiStateDriver(player, { animation: 'button' })
 driver.show(ssUiStateOf({ pressed, hovered, focused, disabled }), reducedMotion)
 ```
 
 ドライバーはプレイヤーの再生を握るので、ビューには `playing={false}` を渡してください（ボタンはそうしています）。`show` はプレイヤーがパックを読み込むまで何もせず、呼び出しも覚えません。パックの読み込み後にもう一度呼んでください — `onLoad` か、`player.addListener` で足したリスナーからです。
 
-区間の再生には、プレイヤーの `getLabelTable` と `setAnimationSection` を使います。ラベルで区間を指定する呼び出しは `react-native-spritestudio` にもあります（[再生の制御](/ja/usage/transport)）。
+区間の再生には、プレイヤーの `getLabelTable` と `setAnimationSection` を使います。ラベルで区間を指定する呼び出しは `react-native-spritestudio` にもあります（[再生の制御](./transport.md)）。

@@ -63,7 +63,7 @@ export const Skia = {
   },
   Paint: () => ({ setShader: (shader: unknown) => void shader }),
   Image: {
-    MakeImageFromEncoded: (data: unknown) => skiaDecode.image(data),
+    MakeFromEncoded: (data: unknown) => skiaDecode.image(data),
   },
   Data: {
     fromBytes: (bytes: Uint8Array) => ({ bytes }),

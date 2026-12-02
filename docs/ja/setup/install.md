@@ -1,13 +1,13 @@
 ---
 title: インストール
-description: このパッケージが自分のアプリに合うか、入れ方、そして必要になるビルド。
+description: このパッケージが自分のアプリに合うか、入れ方、そしてネイティブビルドの準備。
 ---
 
 # インストール
 
-**あなた自身のアプリ**にプレイヤーを追加するためのページです。`<SpriteStudioView>` しか使わない場合も、イベント・パーツ上書き・独自テクスチャまで使う場合も、インストール手順は同じです。プレイヤー本体や Rust コアに手を入れる場合は[ビルドガイド](/ja/development/build)を参照してください。
+**あなた自身のアプリ**にプレイヤーを追加するためのページです。`<SpriteStudioView>` しか使わない場合も、イベント・パーツ上書き・独自テクスチャまで使う場合も、インストール手順は同じです。プレイヤー本体や Rust コアに手を入れる場合は[ビルドガイド](../development/build.md)を参照してください。
 
-**あなたのアプリにはネイティブビルドが必要です。** インストールは、パッケージを入れることと、それを含めてアプリをビルドすることの両方です。以下がその両方です。
+**あなたのアプリにはネイティブビルドが必要です。** このページではパッケージを入れてビルドの準備をし、パックを置いたあとの[クイックスタート](./quickstart.md)でアプリをビルドします。
 
 ## 1. 使えるか確認する
 
@@ -15,7 +15,7 @@ description: このパッケージが自分のアプリに合うか、入れ方�
 |---|---|
 | React Native | `0.88` 系（`0.88.0` 以上）、**New Architecture** |
 | React | `19` 系（`19.3.0` 以上） |
-| React Native Skia | `3` 系（`3.6.1` 以上） |
+| React Native Skia | `3` 系（`3.13.1` 以上） |
 | Reanimated | `4` 系（`4.6.0` 以上） |
 | Expo | SDK 58 |
 | iOS | 15.1+ |
@@ -24,7 +24,7 @@ description: このパッケージが自分のアプリに合うか、入れ方�
 
 対象外：**Expo Go**（手順 3 を参照）と Windows / tvOS / visionOS。
 
-**web では何も描画されません** — ただしこのパッケージを追加しても web ビルドは壊れないので、native に加えて web も出荷するアプリで問題は起きません。web 上の SpriteStudio には代わりに [SpriteStudio Player for Web](https://github.com/cri-middleware/SSPlayerForWeb) を使ってください。詳細は[制約と適用範囲](/ja/limitations)にあります。
+**web にはこのパッケージの実装がありません。** web ビルドは通りますが、そこでコンポーネントを描画すると例外になります。web も出荷するアプリでは、プレイヤーを native でだけ描画してください（`Platform.OS !== 'web'` の判定の中で）。web 上の SpriteStudio には代わりに [SpriteStudio Player for Web](https://github.com/cri-middleware/SSPlayerForWeb) を使ってください。詳細は[制約と適用範囲](../limitations.md)にあります。
 
 ## 2. インストールする
 
@@ -36,12 +36,18 @@ npx expo install react-native-spritestudio react-native-skia react-native-nitro-
 
 公開される tarball は**ネイティブコアを同梱している**ので、追加で取得するものも、インストールが必要な Rust ツールチェーンもありません。npm から入れてください。ネイティブコアとビルド済みの JavaScript は公開パッケージに入っていて、git リポジトリにはありません。
 
-## 3. アプリをビルドする
+## 3. ビルドの準備をする
 
 **Expo Go では実行できません。** Expo Go に含まれるネイティブモジュールは固定されており、このパッケージはその中にありません。したがって **development build** が必要です。
 Fast Refresh も開発メニューもそのまま使えます。失うのは、QR コードを読んで他人のバイナリで動かせる手軽さです。
 
-**Android の `minSdkVersion` は 26 にします。** React Native Skia 3 の下限で、React Native のプロジェクトの既定値はこれより低いためです。最初のビルドの前に、`app.json` の `plugins` 配列へ次の項目を追加してください（`npx expo install expo-build-properties`）。
+**Android の `minSdkVersion` は 26 にします。** React Native Skia 3 の下限で、React Native のプロジェクトの既定値はこれより低いためです。最初のビルドの前に、`expo-build-properties` を入れます。
+
+```bash
+npx expo install expo-build-properties
+```
+
+そして `app.json` の `plugins` 配列へ次の項目を追加してください。
 
 ```json
 {
@@ -53,16 +59,7 @@ Fast Refresh も開発メニューもそのまま使えます。失うのは、Q
 }
 ```
 
-そのうえでビルドします。
-
-```bash
-npx expo prebuild
-npx expo run:ios     # または run:android
-```
-
-autolinking が両プラットフォームでパッケージを拾います。
-
-次は[クイックスタート](/ja/setup/quickstart)です。パックを同梱して再生します。変換の仕組みは[アセットの準備](/ja/setup/assets)にあります。
+最初のビルドは、パックを置いてからです。[クイックスタート](./quickstart.md)でパックを同梱し、アプリをビルドして再生します（このパッケージ自身の項目を、同じ `plugins` 配列のこの項目の隣に足します）。autolinking が両プラットフォームでパッケージを拾います。変換の仕組みは[アセットの準備](./assets.md)にあります。
 
 ## インストール時のトラブルシューティング
 
@@ -77,6 +74,6 @@ autolinking が両プラットフォームでパッケージを拾います。
 
 ::: details どの Skia と Nitro Modules を使うか
 
-`react-native-skia` は React Native Skia 3（`3.6.1` 以上）です。`@shopify/react-native-skia`（v2）は代わりにならず、同時に入れることもできません。先に削除してください。`react-native-nitro-modules` は `0.37` 系（`0.37.0` 以上）にします。
+`react-native-skia` は React Native Skia 3（`3.13.1` 以上）です。`@shopify/react-native-skia`（v2）は代わりにならず、同時に入れることもできません。先に削除してください。`react-native-nitro-modules` は `0.37` 系（`0.37.0` 以上）にします。
 
 :::

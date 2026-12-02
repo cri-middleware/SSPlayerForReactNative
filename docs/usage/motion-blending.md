@@ -39,8 +39,11 @@ Everything else on this page goes through the player — the `player` of the vie
 
 ## The model: a stack of tracks
 
-Tracks fold onto the **setup pose** in ascending order. Each track has an animation, an **alpha**
-(how much of it survives onto the pose below) and a **blend mode**.
+Tracks fold onto the **setup pose** — the parts as they stand with no animation applied, the pose the
+`.ssae` defines — in ascending order. Each track has an animation, an **alpha**
+(how much of it survives onto the pose below) and a **blend mode**. A track changes only the attributes
+its animation keys: an overlay keyed on the head leaves the legs to the tracks below, so laying a
+whole-body animation such as Ringo's `attack1` on track 1 is not a partial overlay.
 
 ```mermaid
 flowchart BT
@@ -56,7 +59,7 @@ flowchart BT
 **Track 0 is special.** It is what `setAnimation` lays, and its animation is the one the player
 reports: `currentAnimation`, `isPlaying`, `isFinished`, `justLooped`, the frame, the events and
 `canvasBox` all follow it (the box a view fits against stays the canvas of the animation the load
-started on — see [Basic playback](/usage/basic#where-the-box-comes-from)). The tracks above it are overlays.
+started on — see [Basic playback](./basic.md#where-the-box-comes-from)). The tracks above it are overlays.
 
 | Blend mode | What it does |
 |---|---|
@@ -64,6 +67,10 @@ started on — see [Basic playback](/usage/basic#where-the-box-comes-from)). The
 | `SsTrackBlend.additive` | Adds the track's **offset from the setup pose**, so what is underneath still shows through — the mode for an aim, a lean, a breath |
 
 ## Laying an overlay on
+
+`walk`, `run` and `wait1` on this page are Ringo's. The overlays — `aim_up`, `hit_react`, `look_lr`,
+`blink` — stand for animations of your own that key only some parts; Ringo has none. A name the pack
+does not have is refused with a console warning, and the track is not laid.
 
 ```ts
 import { SsTrackBlend } from 'react-native-spritestudio'
@@ -127,13 +134,16 @@ the animation up, which would collapse the stack.
 ## Mixing two animations on one track
 
 A track can carry more than one animation, mixed by **weight** — the way a walk and a run blend by
-how fast the character moves. Each one is a *source*, named by a handle:
+how fast the character moves. Each one is a *source*, named by a handle (a number; not the view's
+`source` prop). The package has no per-frame callback for the "every frame" parts below: drive them from
+a clock of your own — a `requestAnimationFrame` loop, a Reanimated frame callback, or an interval, as the
+example app does:
 
 ```ts
 const walk = player.trackMainSource(0)!
 const run = player.addTrackSource(0, 'run', 0)! // beside the walk, silent for now
 
-// every frame, from the character's speed
+// every frame, from the character's speed: t is 0 walking to 1 running
 player.setSourceWeight(walk, 1 - t)
 player.setSourceWeight(run, t)
 ```

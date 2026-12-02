@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.0.0-beta.2] - 2026-12-02
+
+### Fixed
+- **Textures load with React Native Skia 3.8 and later.** Skia renamed
+  `Skia.Image.MakeImageFromEncoded` to `MakeFromEncoded`, so every texture failed to load and
+  nothing was drawn.
+- **Android builds with React Native Skia 3.11 and later**, which downloads its Skia binaries at
+  build time instead of depending on `react-native-skia-graphite-android`.
+
+### Changed
+- **React Native Skia `3.13.1` or newer is required** (was `3.6.1`).
+
 ## [7.0.0-beta.1] - 2026-11-18
 
 ### Added

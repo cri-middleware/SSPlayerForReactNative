@@ -93,7 +93,7 @@ overview of every conversion path.
 
 ## A pack is a directory, not a file
 
-A `.ssab` names its textures, the external packs its Instance parts reach, and —
+A pack is one `.ssab` and the files it names. A `.ssab` names its textures, the external packs its Instance parts reach, and —
 through a `.ssqb` — the packs it sequences, **all by paths relative to itself**.
 So the converter's *output directory* is what has to reach the device intact.
 
@@ -122,7 +122,7 @@ rebuild — not a fresh `prebuild`.
 ::: warning Assets do not Fast Refresh
 Changing a shipped pack means a native build: the file is an app asset, not a bundle entry. A pack read
 from an `http(s)` URL is the exception — it is fetched from there and needs no rebuild
-([Basic playback](/usage/basic#what-a-source-may-be)).
+([Basic playback](../usage/basic.md#what-a-source-may-be)).
 :::
 
 ## Reference and Embedded packs

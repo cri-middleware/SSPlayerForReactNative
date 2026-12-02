@@ -6,8 +6,9 @@
 #
 # macOS only, same reason as check-mask.sh: it links the host `libskia.a` that
 # RN Skia ships, which has a macOS slice and no Linux one. Needs `pnpm install`
-# for that library; unlike the other two checks it needs neither flatc nor a
-# Rust toolchain, because it never loads a `.ssab`.
+# for RN Skia, and the network on the first run to download that library
+# (tools/host-libskia.sh); unlike the other two checks it needs neither flatc
+# nor a Rust toolchain, because it never loads a `.ssab`.
 #
 # Usage: tools/check-shader.sh
 
@@ -17,8 +18,8 @@ SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd -P)
 ROOT_DIR=$(cd "$SCRIPT_DIR/.." && pwd -P)
 BUILD_DIR="$ROOT_DIR/tools/.build"
 PKG_DIR="$ROOT_DIR/packages/react-native-spritestudio"
-# Resolved as Node would from the package: under pnpm neither RN Skia nor its
-# macOS binaries sit in the root node_modules.
+# Resolved as Node would from the package: under pnpm RN Skia does not sit in
+# the root node_modules.
 resolve_pkg() { (cd "$2" && node -p "require('path').dirname(require.resolve('$1/package.json'))" 2> /dev/null) || true; }
 RNSKIA=$(resolve_pkg react-native-skia "$PKG_DIR")
 
@@ -26,15 +27,8 @@ RNSKIA=$(resolve_pkg react-native-skia "$PKG_DIR")
 
 [ -n "$RNSKIA" ] || { echo "check-shader.sh: react-native-skia is not installed — run pnpm install" >&2; exit 1; }
 
-# Two places, because RN Skia keeps its binaries out of the main package:
-# `react-native-skia-graphite-apple-macos` is RN Skia's own dependency, and the
-# podspec copies it into `react-native-skia/libs/macos/` — so that copy exists
-# only once a `pod install` has run. Prefer it anyway, so the check links what
-# the app links.
-SKIA_LIB="$RNSKIA/libs/macos/libskia.xcframework/macos-arm64_x86_64/libskia.a"
-SKIA_PKG="$(resolve_pkg react-native-skia-graphite-apple-macos "$RNSKIA")/libs/libskia.xcframework/macos-arm64_x86_64/libskia.a"
-[ -f "$SKIA_LIB" ] || SKIA_LIB="$SKIA_PKG"
-[ -f "$SKIA_LIB" ] || { echo "check-shader.sh: no host libskia at $SKIA_PKG — run pnpm install" >&2; exit 1; }
+source "$SCRIPT_DIR/host-libskia.sh"
+SKIA_LIB=$(host_libskia "$RNSKIA" "$BUILD_DIR") || { echo "check-shader.sh: could not get the host libskia" >&2; exit 1; }
 
 mkdir -p "$BUILD_DIR"
 

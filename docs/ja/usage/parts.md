@@ -15,13 +15,15 @@ import { SpriteStudioView, SsBlendOp } from 'react-native-spritestudio'
 <SpriteStudioView
   source={SsAssets['Ringo/Ringo']}
   parts={{
-    body: { color: '#ff3366', blendOp: SsBlendOp.mix },
-    hat: { hide: true },
+    body: { color: '#ff3366', blendOp: SsBlendOp.mul },
+    apple: { hide: true },
   }}
 />
 ```
 
-マップのキーは**アーティストが付けたパーツ名**です。現在のアニメーションが持たない名前はコンソールに警告を出してスキップされるので、打ち間違いは黙って無視されるのではなくその旨が表示されます。
+マップのキーは**アーティストが付けたパーツ名**です（`player.partNames()` で一覧できます）。現在のアニメーションが持たない名前はコンソールに警告を出してスキップされるので、打ち間違いは黙って無視されるのではなくその旨が表示されます。
+
+`color` が効くのは通常パーツ、`cell` が効くのは通常パーツとマスクパーツです。それ以外の種類（メッシュパーツ、NULL パーツ、ボーンなど）では何も起きず、警告も出ません。`hide` はどのパーツにも効きます。Ringo では `body`・`apple`・目は通常パーツで、`head`・耳・手足はメッシュパーツです。
 
 ### 1 つのパーツに指定できるもの
 
@@ -32,7 +34,7 @@ import { SpriteStudioView, SsBlendOp } from 'react-native-spritestudio'
 | `hide` | `boolean` | `true` でパーツを強制的に隠します。`false` はキーを省いたときと同じく、このプレイヤーの hide オーバーライドを解除し、アニメーション自身の hide に戻します。アニメーションが隠しているパーツを表示するものではありません。 |
 | `cascade` | `boolean` | `hide: true` を子孫まで及ぼすか。既定は `false` — SpriteStudio ではキーフレームの hide が子孫に及ばないため、カスケードは opt-in です。 |
 | `color` | `string \| number` | 色味。Skia が解釈できるもの（`'#f00'`、`'rgba(255,0,0,.5)'`）か、パックされた `0xRRGGBBAA` の数値。 |
-| `blendOp` | `SsBlendOpValue` | 色味の合成方法：`SsBlendOp.mix` / `.mul` / `.add` / `.sub`。既定は `mix`。 |
+| `blendOp` | `SsBlendOpValue` | 色味の合成方法：`SsBlendOp.mix` / `.mul` / `.add` / `.sub`。既定は `mix` で、パーツの色をそのまま置き換えます（オーバーライドは常に最大の強さで効くため）。絵の陰影を残すなら `mul` です。 |
 | `cell` | `SsCellRef` | パーツが参照するセルを差し替えます。 |
 | `priority` | `SsOverridePriorityValue` | `color` と `cell` について、タイムラインに対してどれだけ長く残るか（下記）。`hide` には priority がなく、常にアニメーションのキーに勝ち、別のアニメーションが設定されると解除されます。 |
 
@@ -42,24 +44,24 @@ import { SpriteStudioView, SsBlendOp } from 'react-native-spritestudio'
 
 ### セルを差し替える
 
-`cell` はパーツをアトラス内の別の画像に向けます。どちらの名前も `.ssab` が持っているものを使い、セルマップ名は `.ssce` 拡張子を**付けません**。
+`cell` はパーツを、セルマップの別のセル（その画像の別の領域）に向けます。どちらの名前も `.ssab` が持っているものを使い（`player.cellmapNames()` と `player.cellNames(cellmap)` で一覧できます）、セルマップ名は `.ssce` 拡張子を**付けません**。
 
 ```tsx
 parts={{
-  face: { cell: { cellmap: 'Ringo', cell: 'face_angry' } },
+  body: { cell: { cellmap: 'Ringo', cell: 'effect3' } },
 }}
 ```
 
 ::: info `cell` は 1 パーツ、`setCellmapTexture` はアトラスまるごと
 この 2 つは別のツールで、混同しないことが大切です。ここでの `cell` は**パーツ単位**のオーバーライドで、*1 つの*パーツが参照するセルを、アトラスに既にあるセルの中から変えます（口の形、目の状態など）。セルマップが描画に使う**テクスチャそのもの**を差し替える — そのセルマップを使う全パーツをまとめて色替えする、衣装アトラスに入れ替える — なら、代わりに
-[`player.setCellmapTexture`](/ja/usage/textures#from-code-at-runtime) を使います。一方は同じ画像の別の領域を選び、もう一方は別の画像を渡します。
+[`player.setCellmapTexture`](./textures.md#from-code-at-runtime) を使います。一方は同じ画像の別の領域を選び、もう一方は別の画像を渡します。
 :::
 
 ### オーバーライドはどれだけ持続するか {#how-long-an-override-lasts}
 
 `priority` は `color` と `cell` に効き、既定は `SsOverridePriority.holdUntilNextAnimation` です。
 
-`hat: { hide: true }` を持つマップが「その prop がそう言っている限り帽子は隠れている」という意味になることは、priority ではなくマップの再適用が担保します — 下記のとおり、オーバーライドはアニメーションが設定されるたびに replay されるためです。
+`apple: { hide: true }` を持つマップが「その prop がそう言っている限りりんごは隠れている」という意味になることは、priority ではなくマップの再適用が担保します — 下記のとおり、オーバーライドはアニメーションが設定されるたびに replay されるためです。
 
 | | |
 |---|---|
@@ -67,7 +69,7 @@ parts={{
 | `holdUntilNextAnimation` | キーフレームは越えますが、別のアニメーションが設定されると解除されます。**既定値。** |
 | `permanent` | アニメーションの切り替えを越えて保持されます。 |
 
-オーバーライドは priority に関わらず、新しく設定されたアニメーションのたびに再適用されます。アニメーションの設定がオーバーライドレイヤーを他のすべてと一緒にリセットするためです — [再生の制御](/ja/usage/transport#what-setup-animation-resets)を参照してください。
+オーバーライドは priority に関わらず、新しく設定されたアニメーションのたびに再適用されます。アニメーションの設定がオーバーライドレイヤーを他のすべてと一緒にリセットするためです — [再生の制御](./transport.md#what-setup-animation-resets)を参照してください。そのため prop を通すかぎり、`holdUntilNextAnimation` と `permanent` は同じに見えます。クロスフェード（`transitionMs` が 0 より大きい切り替え）はアニメーションを設定し直さないので、オーバーライドはすべて残ります。
 
 ## パーツに追従する {#following-a-part}
 

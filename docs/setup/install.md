@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: Whether this package fits your app, how to install it, and the build it needs.
+description: Whether this package fits your app, how to install it, and getting the native build ready.
 ---
 
 # Installation
@@ -8,10 +8,10 @@ description: Whether this package fits your app, how to install it, and the buil
 For adding the player to **your own app** — whether you go on to use nothing but
 `<SpriteStudioView>`, or reach for events, part overrides and custom textures.
 The install is the same either way. To work on the player or the Rust core
-instead, see the [Build Guide](/development/build).
+instead, see the [Build Guide](../development/build.md).
 
-**Your app needs a native build.** Installing means adding the package *and*
-building your app with it; both halves are below.
+**Your app needs a native build.** This page adds the package and gets the build ready; the
+[Quick Start](./quickstart.md) builds the app once a pack is in place.
 
 ## 1. Check it fits
 
@@ -19,7 +19,7 @@ building your app with it; both halves are below.
 |---|---|
 | React Native | `0.88` (from `0.88.0`), **New Architecture** |
 | React | `19` (from `19.3.0`) |
-| React Native Skia | `3` (from `3.6.1`) |
+| React Native Skia | `3` (from `3.13.1`) |
 | Reanimated | `4` (from `4.6.0`) |
 | Expo | SDK 58 |
 | iOS | 15.1+ |
@@ -28,10 +28,11 @@ building your app with it; both halves are below.
 
 Not supported: **Expo Go** (see step 3) and Windows / tvOS / visionOS.
 
-**On web nothing draws** — but adding this package does not break a web build,
-so an app shipping web as well as native is fine. For SpriteStudio on the web
+**On web the package has no implementation.** A web build still succeeds, but rendering one of its
+components there throws, so an app that also ships web renders the player only on native (behind a
+`Platform.OS !== 'web'` check). For SpriteStudio on the web
 use [SpriteStudio Player for Web](https://github.com/cri-middleware/SSPlayerForWeb) instead.
-Full detail in [Limitations & Scope](/limitations).
+Full detail in [Limitations & Scope](../limitations.md).
 
 ## 2. Install
 
@@ -48,7 +49,7 @@ further to fetch and no Rust toolchain to install. Install from npm: the native
 core and the built JavaScript are in the published package, not in the git
 repository.
 
-## 3. Build your app
+## 3. Get ready to build
 
 **Expo Go cannot run it.** Expo Go ships a fixed set of native modules and this
 one is not among them, so you need a **development build**. Fast Refresh and the
@@ -56,8 +57,13 @@ dev menu still work; what you give up is scanning a QR code into someone else's
 binary.
 
 **Android's `minSdkVersion` has to be 26**, React Native Skia 3's floor, and React Native projects
-default lower. Before the first build, add this entry to the `plugins` array in `app.json`
-(`npx expo install expo-build-properties`):
+default lower. Before the first build, install `expo-build-properties`:
+
+```bash
+npx expo install expo-build-properties
+```
+
+and add this entry to the `plugins` array in `app.json`:
 
 ```json
 {
@@ -69,17 +75,9 @@ default lower. Before the first build, add this entry to the `plugins` array in 
 }
 ```
 
-Then build:
-
-```bash
-npx expo prebuild
-npx expo run:ios     # or run:android
-```
-
-Autolinking picks the package up on both platforms.
-
-Next: [Quick Start](/setup/quickstart) — it ships a pack and plays it. [Preparing assets](/setup/assets)
-explains the conversion behind it.
+The first build comes once a pack is in place: [Quick Start](./quickstart.md) ships one, builds
+the app and plays it — it adds this package's own entry to the same `plugins` array, beside this one — and autolinking picks the package up on both platforms.
+[Preparing assets](./assets.md) explains the conversion behind it.
 
 ## Troubleshooting the install
 
@@ -97,7 +95,7 @@ command in step 2 already does.
 
 ::: details Which Skia, and which Nitro Modules
 
-`react-native-skia` is React Native Skia 3 (`3.6.1` or newer). `@shopify/react-native-skia` (v2) does
+`react-native-skia` is React Native Skia 3 (`3.13.1` or newer). `@shopify/react-native-skia` (v2) does
 not stand in for it and cannot be installed beside it — remove it first. `react-native-nitro-modules`
 must be on the `0.37` line (from `0.37.0`).
 

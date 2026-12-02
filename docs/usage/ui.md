@@ -10,6 +10,10 @@ animation. `<SpriteStudioButton>` is a `<SpriteStudioView>` that is a button: a
 `<Pressable>` covers the view's box, and each state the press, hover and focus
 callbacks raise plays a section of one animation.
 
+<p align="center">
+  <img src="../assets/ui-button.webp" width="432" alt="Ringo as a SpriteStudioButton with hitParts={['apple']}. A tap on its body does nothing; holding the apple plays the pressed clip, an attack, and letting go fires onPress. Turning disabled on plays the disabled clip, Ringo falling over, and turning it off brings back the idle loop.">
+</p>
+
 It lives in a package of its own, so an app that only plays animations installs
 none of it:
 
@@ -24,7 +28,7 @@ convention, which every SpriteStudio Player shares.
 
 ## Authoring the states
 
-Put the states in one animation, as labels named after them, in lower case:
+Put the states in one animation, as [labels](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) named after them, in lower case:
 `normal`, `hover`, `pressed`, `disabled` and `focused`. Each state plays, looping,
 from its label to the frame before the next label (any label, a state's or
 not), and the last one to the end of the animation.
@@ -52,6 +56,10 @@ import { SpriteStudioButton } from 'react-native-spritestudio-ui'
   style={{ width: 240, height: 96 }}
 />
 ```
+
+`ss/ui/start.ssab`, its `button` animation and its `face` part stand for a button drawn for the purpose,
+with labels named after the states; `start` is your own handler. Ringo has no such labels, so to try the
+button with it, map each state to one of its animations with [`clips`](#a-clip-in-place-of-a-label).
 
 It takes the view's props that place and load the animation (`source`,
 `textures`, `animation`, `fit`, `align`, `frame`, `style`, `placeholder`, the
@@ -88,7 +96,7 @@ once on the console, and the state plays as if it had none.
 
 By default the whole box takes a press. `hitParts` narrows it to the outlines of
 the parts named, and `hitOnArtwork` to the outline of any part — see
-[A part's outline and hit testing](/usage/parts#part-outline). A touch that
+[A part's outline and hit testing](./parts.md#part-outline). A touch that
 starts on none of them is not a press, and the button shows no `pressed` state
 for it.
 
@@ -123,6 +131,8 @@ a state whenever one changes; showing the state already shown does nothing.
 ```ts
 import { SsUiStateDriver, ssUiStateOf } from 'react-native-spritestudio-ui'
 
+// player: the view's player, from onLoad or the ref
+// pressed, hovered, focused, disabled, reducedMotion: your control's own state
 const driver = new SsUiStateDriver(player, { animation: 'button' })
 driver.show(ssUiStateOf({ pressed, hovered, focused, disabled }), reducedMotion)
 ```
@@ -133,4 +143,4 @@ the pack has loaded — from `onLoad`, or from a listener added with `player.add
 
 It plays the sections through the player's `getLabelTable` and
 `setAnimationSection`, which `react-native-spritestudio` exposes for
-any section named by labels — see [Transport](/usage/transport#the-imperative-half).
+any section named by labels — see [Transport](./transport.md#the-imperative-half).

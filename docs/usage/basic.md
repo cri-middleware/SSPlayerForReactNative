@@ -18,7 +18,7 @@ description: The props on SpriteStudioView, what a source may be, and how the ar
 Skia canvas and a frame loop. Position, size, clip and animate it like any
 other; `testID`, the accessibility props, `pointerEvents` and `onLayout` reach
 the view as they would a `<View>`. For **many** animations at once, reach for
-[a scene](/usage/scene) instead — twenty views is twenty canvases and twenty
+[a scene](./scene.md) instead — twenty views is twenty canvases and twenty
 clocks.
 
 ## What a `source` may be
@@ -31,12 +31,12 @@ clocks.
 
 The files a pack names — textures, the external packs Instance parts reach — resolve the same
 way in all three. A `require()`d module is **not** a source; see
-[Preparing assets](/setup/assets).
+[Preparing assets](../setup/assets.md).
 
 ::: tip A remote `.ssab` is untrusted input
 The buffer is verified before the native runtime sees it, so a truncated
 download is rejected rather than parsed. What is *not* checked is the reference
-graph — see [Limitations](/limitations#untrusted-packs).
+graph — see [Limitations](../limitations.md#untrusted-packs).
 :::
 
 ## Transport
@@ -46,13 +46,20 @@ graph — see [Limitations](/limitations#untrusted-packs).
 the ref:
 
 ```tsx
+import { useRef } from 'react'
+import { SpriteStudioView, type SpriteStudioViewRef } from 'react-native-spritestudio'
+
 const ref = useRef<SpriteStudioViewRef>(null)
+
+<SpriteStudioView ref={ref} source={SsAssets['Ringo/Ringo']} />
+
+// later — in a handler, or from onLoad — once the pack has loaded:
 ref.current?.player?.setAnimation('walk')
 ref.current?.player?.play() // setAnimation selects; play() starts it
 ```
 
 The player owns the playback state and nothing above it mirrors that — the props
-are passthrough. [Transport](/usage/transport) covers seeking, direction,
+are passthrough. [Transport](./transport.md) covers seeking, direction,
 ping-pong and the semantics that are not the obvious ones.
 
 ## Size
@@ -63,7 +70,7 @@ to a point — as an `<Image>` of a bundled file is. Given one of `width` and
 style decides alone.
 
 `SsAssets` is the typed manifest `npx react-native-spritestudio assets` generates; each value is such a
-path ([Quick Start](/setup/quickstart)).
+path ([Quick Start](../setup/quickstart.md)).
 
 ```tsx
 <SpriteStudioView source={SsAssets['Ringo/Ringo']} />                          // 800×600
@@ -106,7 +113,7 @@ canvas overflows the view too.
 | `measureFrames` | Caps the walk. Default `0`, which is one authored cycle. |
 
 Measuring is not free: it walks the animation, baking a frame at a time. It is
-for art that does not sit inside its canvas — this repository's own `Shape`
+for art that does not sit inside its canvas — the example app's `overall/Shape`
 (320 wide) draws into `x[-248, 132]`. `frameScope: 'pack'` costs a walk per
 animation and draws smaller: `Ringo`'s `attack1` spans 383×527 player-local units
 while the pack's union spans about 1030×878, because its `dead` animation slides
@@ -119,10 +126,10 @@ nothing drawable: every batch is skipped, so the honest thing to show is
 not a blank rectangle:
 
 ```tsx
-<SpriteStudioView source={…} placeholder={<ActivityIndicator />} />
+<SpriteStudioView source={SsAssets['Ringo/Ringo']} placeholder={<ActivityIndicator />} />
 ```
 
 `onLoad` fires when the pack is ready and hands over the player, so
 `getAnimationNames()` can be read there with no ref. `onError` fires when it is
 not; without one, the error goes to `console.error`. The way to make that window
-short enough not to matter is [`ssPreload`](/usage/textures#preloading).
+short enough not to matter is [`ssPreload`](./textures.md#preloading).

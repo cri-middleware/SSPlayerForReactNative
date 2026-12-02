@@ -11,12 +11,12 @@
     "api": "typedoc"
   },
   "devDependencies": {
-    "vitepress": "^1.6.4",
-    "vitepress-plugin-mermaid": "^2.0.17",
-    "vitepress-plugin-llms": "^1.15.0",
-    "mermaid": "^12.3.0",
+    "mermaid": "^12.4.0",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
-    "typedoc-vitepress-theme": "^1.1.4"
+    "typedoc-vitepress-theme": "^1.1.4",
+    "vitepress": "^2.0.0-alpha.21",
+    "vitepress-plugin-llms": "^1.15.0",
+    "vitepress-plugin-mermaid": "^2.0.17"
   }
 }

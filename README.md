@@ -2,9 +2,13 @@
 
 # SpriteStudio Player for React Native
 
-**Drop artist-authored 2D raster animation into your React Native app — one component, no animation code, no video files.**
+**Drop artist-authored 2D animation into your React Native app — one component, no animation code, no video files.**
 
-A player that renders **[SpriteStudio](https://www.webtech.co.jp/spritestudio/)** animations (`.ssab`) in [React Native](https://reactnative.dev/), on the New Architecture. SpriteStudio is a professional 2D **raster** (sprite) animation editor: an artist rigs the PNG art you already have — bones, mesh deformation, masks, particle effects — and exports one file. This package plays that file, drawing it natively through [React Native Skia](https://shopify.github.io/react-native-skia/). No spritesheet to slice, no timeline to hand-write, no video to decode.
+<p align="center">
+  <img src="./docs/public/ios-and-android.webp" width="562" alt="The same React Native screen on an iOS simulator (left) and an Android emulator (right). At the top, Ringo, a cat with an apple on its head, crossfades from idle to walking, cheering and dancing; below it, a crowd of Ringos built from instances moves together.">
+</p>
+
+A player that renders **[SpriteStudio](https://www.webtech.co.jp/eng/spritestudio/)** animations (`.ssab`) in [React Native](https://reactnative.dev/), on the New Architecture. SpriteStudio is a professional 2D animation editor: an artist rigs the **raster** (PNG) art you already have — bones, mesh deformation, masks, particle effects — and exports one file. This package plays that file, drawing it natively through [React Native Skia](https://shopify.github.io/react-native-skia/). No spritesheet to slice, no timeline to hand-write, no video to decode.
 
 ## ✨ Why use SpriteStudio with React Native?
 
@@ -17,8 +21,8 @@ A player that renders **[SpriteStudio](https://www.webtech.co.jp/spritestudio/)*
 ## 📚 Documentation
 
 - [**Documentation site**](https://cri-middleware.github.io/SSPlayerForReactNative/) — setup, usage, the generated API reference
-- [**For AI assistants**](https://cri-middleware.github.io/SSPlayerForReactNative/llms.txt) — these docs as Markdown: `llms.txt` indexes the English pages and `llms-full.txt` holds all of them in one file; each Japanese page is available as `.md` under `ja/`; the npm package carries the same pages in its `docs/` folder and as an Agent Skill in `skills/` ([installing the skill](https://cri-middleware.github.io/SpriteStudio-Docs/overview/ai-assistants/))
-- [**SpriteStudio Docs (portal)**](https://cri-middleware.github.io/SpriteStudio-Docs/) — the SDK and every official player in one place
+- [**For AI assistants**](https://cri-middleware.github.io/SSPlayerForReactNative/llms.txt) — these docs as Markdown: `llms.txt` indexes the English pages and `llms-full.txt` holds all of them in one file; each Japanese page is available as `.md` under `ja/`; the npm package carries the same pages in its `docs/` folder and as an Agent Skill in `skills/` ([installing the skill](https://cri-middleware.github.io/SpriteStudio-Docs/ai/docs/))
+- [**SpriteStudio Docs (portal)**](https://cri-middleware.github.io/SpriteStudio-Docs/) — the SDK and every official player in one place, with a [plugin](https://cri-middleware.github.io/SpriteStudio-Docs/ai/) that tells your coding assistant about SpriteStudio
 
 ---
 
@@ -39,16 +43,15 @@ under [Requirements](#-requirements).
 1. **Install** the package and its peers:
 
    ```bash
-   npx expo install react-native-spritestudio react-native-skia react-native-nitro-modules react-native-reanimated react-native-worklets
+   npx expo install react-native-spritestudio react-native-skia react-native-nitro-modules react-native-reanimated react-native-worklets expo-build-properties
    ```
 
-   On Android, `minSdkVersion` has to be 26 — [Installation](docs/setup/install.md#3-build-your-app)
-   has the `expo-build-properties` line.
+   `expo-build-properties` is for Android, whose `minSdkVersion` has to be 26: step 2 sets it.
 2. **Convert** your `.sspj` with [ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/)
    in the browser, the desktop [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI),
    or the `ssconverter-cli` from the [SpriteStudio-SDK Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases). Each gives you a folder named after the project (ssconverter-web
-   inside a ZIP), with the `.ssab` and its textures inside. Put that folder in `assets/ss/`, and point the config plugin at
-   `assets/ss` in `app.json`:
+   inside a ZIP), with the `.ssab` and its textures inside. Put that folder in `assets/ss/`. In `app.json`, point the config
+   plugin at `assets/ss` and set Android's `minSdkVersion`:
 
    ```
    my-app/
@@ -65,7 +68,10 @@ under [Requirements](#-requirements).
    ```json
    {
      "expo": {
-       "plugins": [["react-native-spritestudio", { "assets": ["./assets/ss"] }]]
+       "plugins": [
+         ["expo-build-properties", { "android": { "minSdkVersion": 26 } }],
+         ["react-native-spritestudio", { "assets": ["./assets/ss"] }]
+       ]
      }
    }
    ```
@@ -92,7 +98,7 @@ under [Requirements](#-requirements).
 
    Playback starts on load and loops forever; `loop={1}` plays once.
 
-No `.sspj` of your own yet? SpriteStudio's [official sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is — the page is in Japanese, the downloads are not. [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character to start with.
+No `.sspj` of your own yet? SpriteStudio's [official sample data](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/) works as-is — the page is in Japanese, the downloads are not. [Ringo](https://www.webtech.co.jp/help/ja/spritestudio7/download/sample/#ringo) is a good character to start with. To make your own, you use SpriteStudio itself — see [its site](https://www.webtech.co.jp/eng/spritestudio/).
 
 **Read next:** [Basic playback](docs/usage/basic.md) · [Components at a glance](docs/components.md) · [UI buttons](docs/usage/ui.md) (`react-native-spritestudio-ui`) ·
 [Limitations & Scope](docs/limitations.md) · [Troubleshooting](docs/troubleshooting.md)
@@ -105,8 +111,7 @@ No `.sspj` of your own yet? SpriteStudio's [official sample data](https://www.we
 | iOS | 15.1+ |
 | Android | API 26+, with Vulkan |
 | Expo | SDK 58, built with `expo prebuild` — packs ship through the Expo config plugin |
-| Peer deps | `react-native`, `react`, `react-native-skia`, `react-native-nitro-modules`, `react-native-reanimated` — and `react-native-worklets`, which Reanimated 4 requires as a peer of its own rather than depending on. The version each one needs lives in [`peerDependencies`](packages/react-native-spritestudio/package.json), and your package manager enforces it at install |
-| SpriteStudio-SDK | pinned in [`scripts/SDK_VERSION.txt`](scripts/SDK_VERSION.txt) |
+| Peer deps | `react-native`, `react`, `react-native-skia`, `react-native-nitro-modules`, `react-native-reanimated`, `react-native-worklets` — the versions are in [`peerDependencies`](packages/react-native-spritestudio/package.json) |
 
 Drawing goes through React Native Skia 3, published as `react-native-skia`; it
 renders with Skia Graphite and sets the Android floor. `@shopify/react-native-skia`
@@ -116,19 +121,10 @@ tvOS and visionOS are out of scope — see [ROADMAP.md](ROADMAP.md#distribution-
 
 ### Web
 
-**Adding this package does not break your web build.** Importing
-`react-native-spritestudio` under react-native-web is safe and that bundle
-builds, because the entry point web resolves is a *stub* — carried for the app
-that ships web **as well as** native and plays SpriteStudio only on the native
-half. The placement arithmetic, the path helpers and the vocabulary enums are
-the real implementations on both platforms; only the parts that need Skia or the
-native runtime are stubbed, and rendering a player on web throws an error naming
-this package.
-
-**What it does not do is play animations on web.** For SpriteStudio on the web
-the answer is [SpriteStudio Player for Web](https://github.com/cri-middleware/SSPlayerForWeb)
-— `@spritestudio/ssplayer-webgl` renders the same `.ssab` with no React Native
-in the way.
+**Nothing plays on web, but adding this package does not break your web build**: an app that
+ships web as well as native still bundles, and only rendering a player there throws
+([Limitations & Scope](docs/limitations.md)). For SpriteStudio on the web, use
+[SpriteStudio Player for Web](https://github.com/cri-middleware/SSPlayerForWeb).
 
 ## ⚙️ Working on the player
 

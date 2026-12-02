@@ -1,6 +1,6 @@
 ---
 title: Reanimated
-description: Animating the view, following a part, and the two things you cannot do yet.
+description: Animating the view and following a part with Reanimated, and the two things you cannot do yet — driving playback from a shared value and running the frame loop on the UI thread.
 ---
 
 # Reanimated
@@ -17,8 +17,9 @@ the whole animation, wrap it — nothing special is needed and nothing about the
 playback is involved:
 
 ```tsx
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 
+const visible = useSharedValue(true)
 const style = useAnimatedStyle(() => ({
   opacity: withTiming(visible.value ? 1 : 0),
   transform: [{ translateY: withTiming(visible.value ? 0 : 40) }],
@@ -40,6 +41,9 @@ view can ride on a part without a re-render. Inside the view's `children`, `useS
 player to pass:
 
 ```tsx
+import Animated, { useAnimatedStyle } from 'react-native-reanimated'
+import { SpriteStudioView, useSsPartTransform, useSsViewPlayer } from 'react-native-spritestudio'
+
 function HealthBar() {
   const player = useSsViewPlayer()
   const transform = useSsPartTransform(player, 'head')
@@ -52,7 +56,9 @@ function HealthBar() {
     ],
   }))
 
-  return <Animated.View style={[styles.healthBar, barStyle]} pointerEvents="none" />
+  // Placed at the view's top-left, so the transform carries it onto the part
+  const base = { position: 'absolute', left: 0, top: 0, width: 60, height: 8, backgroundColor: 'red' } as const
+  return <Animated.View style={[base, barStyle]} pointerEvents="none" />
 }
 
 <SpriteStudioView source={…} style={{ flex: 1 }}>

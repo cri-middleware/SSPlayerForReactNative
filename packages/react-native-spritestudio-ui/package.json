@@ -1,7 +1,7 @@
 {
   "name": "react-native-spritestudio-ui",
-  "version": "7.0.0-beta.1",
-  "description": "SpriteStudio Player for React Native, as UI: a SpriteStudio animation as a button whose states play its labels, pressable on its parts.",
+  "version": "7.0.0-beta.2",
+  "description": "SpriteStudio Player for React Native, as UI: a SpriteStudio animation as a button whose states play its labels, pressable on its parts. SpriteStudio is a 2D animation tool: an artist adds bones, mesh deformation and effects to their own illustrations.",
   "license": "BSD-3-Clause",
   "main": "lib/module/index.js",
   "types": "lib/typescript/index.d.ts",
@@ -22,16 +22,20 @@
   "peerDependencies": {
     "react": "^19.3.0",
     "react-native": "^0.88.0",
-    "react-native-spritestudio": "7.0.0-beta.1"
+    "react-native-spritestudio": "7.0.0-beta.2"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-test-renderer": "^19.3.1",
     "react-native-builder-bob": "^0.44.1",
     "react-native-spritestudio": "workspace:*",
     "react-test-renderer": "19.3.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
+  },
+  "homepage": "https://cri-middleware.github.io/SSPlayerForReactNative/usage/ui",
+  "bugs": {
+    "url": "https://github.com/cri-middleware/SSPlayerForReactNative/issues"
   },
   "repository": {
     "type": "git",
