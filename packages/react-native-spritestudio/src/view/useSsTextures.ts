@@ -71,7 +71,7 @@ export function useDecodedTextures(
         // In an Android release build a `require()` is a drawable's name, which
         // Skia's loader opens and the asset route looks for in the wrong place.
         const data = await (bundled ? Skia.Data.fromURI(uri) : loadImageData(uri))
-        const image = Skia.Image.MakeImageFromEncoded(data)
+        const image = Skia.Image.MakeFromEncoded(data)
         if (image == null) {
           throw new Error(`useSsTextures: could not decode '${uri}'`)
         }
