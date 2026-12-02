@@ -66,6 +66,9 @@ flatten() {
   mkdir -p "$out"
   local dir file
   for dir in "$@"; do
+    # A missing directory would only leave its headers out, and the units
+    # still compile against the rest: stop instead.
+    [ -d "$dir" ] || { echo "check-glue.sh: $dir not found" >&2; exit 1; }
     while IFS= read -r file; do
       ln -sf "$file" "$out/$(basename "$file")"
     done < <(find "$dir" -name '*.hpp' -o -name '*.h')
@@ -110,7 +113,7 @@ mkdir -p "$BUILD_DIR"
 # --- iOS ---------------------------------------------------------------------
 echo "==> iOS"
 if [ "$(uname)" = "Darwin" ] && IOS_SDK=$(xcrun --sdk iphoneos --show-sdk-path 2> /dev/null); then
-  flatten ios "$NITRO/cpp" "$NITRO/ios"
+  flatten ios "$NITRO/cpp" "$NITRO/apple"
   IOS_MIN=$(sed -n 's/.*:ios => "\([0-9.]*\)".*/\1/p' "$PKG_DIR/SsPlayer.podspec")
   IOS=(xcrun --sdk iphoneos clang++ -target "arm64-apple-ios${IOS_MIN}" -isysroot "$IOS_SDK"
        "${COMMON[@]}" -I"$BUILD_DIR/ios" -I"$GEN_DIR/ios")
