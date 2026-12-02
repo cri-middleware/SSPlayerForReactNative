@@ -1,6 +1,6 @@
 {
   "name": "react-native-spritestudio",
-  "version": "7.0.0-beta.1",
+  "version": "7.0.0-beta.2",
   "description": "SpriteStudio Player for React Native: plays SpriteStudio animations (.ssab) in React Native apps on the New Architecture, drawn natively through React Native Skia. SpriteStudio is a 2D animation tool: an artist adds bones, mesh deformation and effects to their own illustrations.",
   "license": "BSD-3-Clause",
   "main": "lib/module/index.js",
@@ -68,15 +68,15 @@
     "`view/` tests need. Move it when react moves."
   ],
   "devDependencies": {
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-test-renderer": "^19.3.1",
-    "expo": "^58.0.26",
+    "expo": "^58.1.0",
     "nitrogen": "^0.37.2",
     "react-native-builder-bob": "^0.44.1",
     "react-native-nitro-modules": "^0.37.2",
     "react-test-renderer": "19.3.0",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "homepage": "https://cri-middleware.github.io/SSPlayerForReactNative/",
   "bugs": {
