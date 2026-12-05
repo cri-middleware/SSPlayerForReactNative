@@ -97,6 +97,9 @@ export default withMermaid({
   cleanUrls: true,
   lang: 'en',
   base: '/SSPlayerForReactNative/',
+  // Page paths resolve against hostname, so without the trailing slash they replace the
+  // repository segment instead of following it.
+  sitemap: { hostname: `${SITE_URL}/` },
 
 
   // VitePress puts no `base` in front of a `head` href, so the icon's spells it out.
