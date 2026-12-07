@@ -40,7 +40,7 @@ def reactNativeArchitectures() {
 }
 
 android {
-  namespace "com.margelo.nitro.ssplayer"
+  namespace = "com.margelo.nitro.ssplayer"
   // The app's, as Nitro and RN Skia take it. Their AAR metadata sets a floor a
   // number fixed here falls behind, and the check that catches it fails this
   // module's release build, not the app's.
@@ -77,8 +77,8 @@ android {
   }
 
   buildFeatures {
-    prefab true
-    buildConfig true
+    prefab = true
+    buildConfig = true
   }
 
   packagingOptions {
