@@ -22,9 +22,18 @@ name: Release
 # version ships: npm sets up a trusted publisher only for a package it already
 # has, so a maintainer publishes that version by hand from the tarball.
 #
-# **macOS only, and not by oversight.** `check-mask` / `check-shader` link the
-# host `libskia.a` that RN Skia ships with a macOS slice and no Linux one, and
-# build-release.sh skips them anywhere else -- which a release cannot afford.
+# Before any of that, the example app is built for Android and iOS the way an
+# app installed from npm builds: no native/libs, so the podspec and build.gradle
+# fetch the pinned SDK release's archive and check it against the checksum the
+# tarball carries. The pull requests and the weekly run never take that path --
+# they build the example on the Brain built from the SDK submodule -- so the
+# release job waits on these two, and nothing is drafted or staged that an app
+# could not build.
+#
+# **The release job is macOS only, and not by oversight.** `check-mask` /
+# `check-shader` link the host `libskia.a` that RN Skia ships with a macOS slice
+# and no Linux one, and build-release.sh skips them anywhere else -- which a
+# release cannot afford.
 #
 # Staging needs no secret: each package on npm has a trusted publisher for this
 # repository and this workflow file, allowed to stage, and the job's id-token is
@@ -51,8 +60,111 @@ permissions:
   contents: read
 
 jobs:
+  # download-sdk writes what the tarball carries -- native/VERSION and
+  # native/SHA256SUMS -- beside the libraries, which are then removed, so what
+  # links is what the podspec and build.gradle fetched. The packs come from the
+  # SDK submodule's projects, as in ci.yml, which is the only reason for Rust.
+  android:
+    name: 🤖 Example app on the fetched Brain (Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout (with both submodules)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          # Pinned by SHA, so the channel must be named explicitly here.
+          toolchain: stable
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: The pinned release's records, without its libraries
+        run: |
+          bash scripts/download-sdk.sh
+          rm -rf packages/react-native-spritestudio/native/libs
+
+      - name: Convert the example packs
+        run: bash scripts/deploy-examples.sh
+
+      # Every ABI gradle.properties names, as an app's release build does: the
+      # config plugin has to have dropped x86 at prebuild, before build.gradle
+      # fetched anything, or CMake stops at it.
+      - name: Build the app
+        working-directory: example
+        run: |
+          pnpm exec expo prebuild --platform android --no-install
+          cd android && ./gradlew assembleRelease
+
+      - name: The libraries came from the release
+        run: test -f packages/react-native-spritestudio/native/libs/android/arm64-v8a/libssruntime.a
+
+  ios:
+    name: 🍏 Example app on the fetched Brain (iOS)
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout (with both submodules)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: The pinned release's records, without its libraries
+        run: |
+          bash scripts/download-sdk.sh
+          rm -rf packages/react-native-spritestudio/native/libs
+
+      - name: Convert the example packs
+        run: bash scripts/deploy-examples.sh
+
+      # The prebuild's pod install is where the podspec fetches; then a device
+      # build with no signing, as in ci.yml.
+      - name: Build the app
+        working-directory: example
+        run: |
+          pnpm exec expo prebuild --platform ios
+          xcodebuild -workspace ios/SSPlayerExample.xcworkspace -scheme SSPlayerExample \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: The libraries came from the release
+        run: test -d packages/react-native-spritestudio/native/libs/ios/libssruntime.xcframework
+
   release:
     name: 🍎 Release (macOS)
+    needs: [android, ios]
     runs-on: macos-latest
     timeout-minutes: 60
     permissions:

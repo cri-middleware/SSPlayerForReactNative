@@ -15,14 +15,13 @@ param (
 #
 # Unlike release.ps1 this DOES run on Windows. A release cannot skip the host
 # checks, which link a libskia with no Windows slice, but BUILDING the tarball to
-# look at is a useful thing to do -- and sdk=download carries the iOS half,
-# since the release archive holds every slice. With sdk=build only Xcode makes
-# that half, and what the verification will not do is call an Android-only
-# package shippable.
+# look at is a useful thing to do. The tarball carries no libraries -- an app's
+# podspec and build.gradle fetch them from the pinned release -- so the Android
+# half that is all sdk=build can make here is not missed from it.
 #
-# Only the pinned SDK release can be packed: download-sdk writes native\VERSION
-# and native\BUILD_MODE, build-runtime deletes both, and prepack refuses a
-# tarball without them. So sdk=build is a REHEARSAL -- every stage runs, lib\ is
+# Only the pinned SDK release can be packed: download-sdk writes native\VERSION,
+# native\BUILD_MODE and native\SHA256SUMS, build-runtime deletes all three, and
+# prepack refuses a tarball without them. So sdk=build is a REHEARSAL -- every stage runs, lib\ is
 # built, and the pack is a dry run that reports the file list an upload would
 # carry.
 #
@@ -48,10 +47,6 @@ function Fail {
 }
 
 $stages = @("install", "sdk", "codegen", "checks", "pack")
-
-# What build-runtime writes and the podspec/CMake read. The Brain ships no
-# 32-bit x86.
-$androidAbis = @("arm64-v8a", "armeabi-v7a", "x86_64")
 
 # --- options --------------------------------------------------------------
 
@@ -267,7 +262,8 @@ if (Invoke-Stage "sdk" $sdkWhat) {
         "build" {
             # Release, always: prepack refuses a debug Brain and a release asset
             # is a release build. build-runtime.ps1 refuses iOS outright, so
-            # what comes out is the Android half and the verification says so.
+            # what comes out is the Android half; neither half goes in the
+            # package, and the rehearsal lists what an upload would carry.
             Write-Host "   Windows -- Android slices only (the xcframework needs Xcode)"
             Invoke-Checked "build-runtime.ps1" { & powershell -ExecutionPolicy Bypass -File (Join-Path $scriptDir "build-runtime.ps1") build=release }
         }
@@ -501,28 +497,16 @@ if ($verify -eq "yes" -and (Test-Path $entriesFile)) {
         if ($entry.Contains('*')) { continue }
         # Absent by construction for a local Brain, which is what makes a
         # rehearsal a rehearsal.
-        if ($entry -in "native/VERSION", "native/BUILD_MODE" -and $shippable -ne "yes") { continue }
+        if ($entry -in "native/VERSION", "native/BUILD_MODE", "native/SHA256SUMS" -and $shippable -ne "yes") { continue }
         if (!(Test-Entry $entry) -and !(Test-Prefix "$entry/")) {
             Add-Failure "'$entry' is in the files allow-list but not in the package"
         }
     }
 
-    # 4. the Brain, both platforms. A package with one of them installs and then
-    #    fails to link on the other -- so this is fatal, except in the one case
-    #    where the host was never able to produce the iOS half.
-    if (Test-Prefix "native/libs/ios/libssruntime.xcframework/") {
-        if (@($entryList | Where-Object { $_ -like "native/libs/ios/libssruntime.xcframework/*.a" -or $_ -like "native/libs/ios/libssruntime.xcframework/*/*.a" }).Count -eq 0) {
-            Add-Failure "the iOS xcframework carries no static library"
-        }
-    } elseif ($shippable -eq "yes" -or $sdk -ne "build") {
-        Add-Failure "no iOS xcframework in the package (build it on macOS, or use sdk=download)"
-    } else {
-        Write-Host "   note: no iOS xcframework -- Windows cannot build one, and only sdk=download carries it"
-    }
-    foreach ($abi in $androidAbis) {
-        if (!(Test-Entry "native/libs/android/$abi/libssruntime.a")) {
-            Add-Failure "no Android $abi slice in the package"
-        }
+    # 4. the Brain: none of its libraries, and what an app's build needs to
+    #    fetch them. The header is compiled against them, so it ships.
+    if (Test-Prefix "native/libs/") {
+        Add-Failure "native/libs is in the package -- the podspec and build.gradle fetch it from the pinned release"
     }
     if (!(Test-Entry "native/include/ssruntime.h")) { Add-Failure "native/include/ssruntime.h is missing -- cpp/ includes it" }
 
@@ -580,7 +564,7 @@ if ($verify -eq "yes" -and (Test-Path $entriesFile)) {
     if ($packed) {
         Push-Location $work
         try {
-            & tar -xzf $packed package/package.json package/native/BUILD_MODE package/native/VERSION 2>$null | Out-Null
+            & tar -xzf $packed package/package.json package/native/BUILD_MODE package/native/VERSION package/native/SHA256SUMS 2>$null | Out-Null
         } finally { Pop-Location }
         $inner = Get-Content (Join-Path $work "package/package.json") -Raw
         $innerJson = $inner | ConvertFrom-Json
@@ -596,6 +580,13 @@ if ($verify -eq "yes" -and (Test-Path $entriesFile)) {
         $packedSdk = (Get-Content (Join-Path $work "package/native/VERSION")).Trim()
         if ($packedMode -ne "release") { Add-Failure "the tarball carries a '$packedMode' Brain -- a debug build ships as a slow player with nothing to say why" }
         if ($packedSdk -ne $pinned) { Add-Failure "the tarball carries SDK '$packedSdk', expected the pinned $pinned" }
+        # The line the podspec and build.gradle split into a checksum and an
+        # archive name.
+        $packedSumsPath = Join-Path $work "package/native/SHA256SUMS"
+        $packedSums = if (Test-Path $packedSumsPath) { (Get-Content $packedSumsPath -Raw).Trim() } else { "" }
+        if ($packedSums -cnotmatch '^[0-9a-f]{64}  [^ ]+\.zip$') {
+            Add-Failure "the tarball's native/SHA256SUMS is not one '<sha256>  <archive>.zip' line"
+        }
     }
 
     # 10. the UI package, from its own listing: its entry points, what its

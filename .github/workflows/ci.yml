@@ -152,17 +152,24 @@ jobs:
             }
             exit $bad'
 
-      - name: The published tarball would not carry build output
+      - name: The published tarball would not carry build output or the Brain's libraries
         # `files` takes a directory *recursively*, so a build-output directory under
-        # android/ would ship whole. `prepack` guards the rest, but
-        # it needs the Brain and so cannot run here.
+        # android/ would ship whole, and native/ whole would put back the libraries
+        # the podspec and build.gradle fetch from the pinned release. `prepack`
+        # guards the rest, but it needs the Brain and so cannot run here.
         run: |
           node -e '
             const { files } = require("./packages/react-native-spritestudio/package.json")
+            let bad = 0
             if (files.includes("android")) {
               console.error("::error::files lists \"android\" whole — list CMakeLists.txt, build.gradle and src instead")
-              process.exit(1)
+              bad = 1
             }
+            if (files.some((f) => f === "native" || f === "native/libs" || f.startsWith("native/libs/"))) {
+              console.error("::error::files lists native/libs — the podspec and build.gradle fetch it from the pinned release")
+              bad = 1
+            }
+            process.exit(bad)
           '
 
   # The host checks that run on Linux, on a Brain built for the runner from the

@@ -8,7 +8,7 @@ Anyone with the Write role on this repository can cut a release: every step is a
 
 Both workflow runs, the QA build in step 3 and the Release in step 5, can run on a Mac instead: besides converting the example packs, the workflow runs nothing but the scripts those steps name. They run the host checks, so that route needs what those need besides: Rust, to build a host Brain, `flatc`, and the example packs `pnpm run deploy-examples` converts ([CONTRIBUTING.md](./CONTRIBUTING.md) lists the checks).
 
-A release is a tag on `main`, pushed first and built second. The version is `version` in `packages/react-native-spritestudio/package.json`. `packages/react-native-spritestudio-ui/package.json` carries the same version and takes `react-native-spritestudio` at it as a peer, and the release build refuses a pair that disagrees. The SDK it ships is pinned on its own, in `scripts/SDK_VERSION.txt`. The tag is `v` followed by the version, and the release build refuses a tag that disagrees. Branches follow git-flow: `develop` integrates, `main` holds released commits only, and `release/X.Y` lives for one release — cut from `develop` when the release ships `develop`'s work, or from the line's latest tag when it ships only fixes on top of it, and deleted once the release is out.
+A release is a tag on `main`, pushed first and built second. The version is `version` in `packages/react-native-spritestudio/package.json`. `packages/react-native-spritestudio-ui/package.json` carries the same version and takes `react-native-spritestudio` at it as a peer, and the release build refuses a pair that disagrees. The SDK release an app's build downloads is pinned on its own, in `scripts/SDK_VERSION.txt`. The tag is `v` followed by the version, and the release build refuses a tag that disagrees. Branches follow git-flow: `develop` integrates, `main` holds released commits only, and `release/X.Y` lives for one release — cut from `develop` when the release ships `develop`'s work, or from the line's latest tag when it ships only fixes on top of it, and deleted once the release is out.
 
 Every block runs as written in a new shell: it works out what it needs from the checkout, git and GitHub. One value is set by hand: the version being released, written `<version>` in steps 1 and 2 — fill it in, as in `7.0.1`. Left as it is, the line stops with a syntax error. A value that would not stop a command by itself when empty is read as `${VAR:?}`: an empty `TAG` would have `gh release download` fetch the latest Release instead.
 
@@ -35,7 +35,7 @@ git fetch origin --tags &&
   git switch -C "$BRANCH" "${BASE:?}"
 ```
 
-Either way, the release ships the SpriteStudio-SDK release that `scripts/SDK_VERSION.txt` names on the branch; `cat scripts/SDK_VERSION.txt` prints it. To ship another, change the file in a commit of its own on the branch: step 3's QA build installs the Brain by it.
+Either way, the release pins the SpriteStudio-SDK release that `scripts/SDK_VERSION.txt` names on the branch; `cat scripts/SDK_VERSION.txt` prints it. The tarball carries its version and the checksum of its static-libs archive, and an app's first build downloads that archive from it, so that SDK release stays published for as long as an npm version pins it. To pin another, change the file in a commit of its own on the branch: step 3's QA build installs the Brain by it.
 
 Then bring the dependencies up to date, in a commit of its own: `pnpm update -r` moves every workspace package to the newest versions its ranges allow, the ones a new install resolves, and the checks in step 3 run on them. A new major version changes code, and goes in an ordinary pull request into `develop` of its own rather than here.
 
@@ -64,7 +64,7 @@ git push -u origin "${BRANCH:?}" &&
   gh pr create -B main -H "${BRANCH:?}" --title "Release v$(node -p "require('./packages/react-native-spritestudio/package.json').version")" --body ""
 ```
 
-Then dispatch the release workflow from the branch. From a branch it runs `scripts/build-release.sh` on macOS — the pinned Brain, the generated code, the typecheck and the host checks, `prepack`, and the two tarballs opened and checked again — keeps the result on the run (`react-native-spritestudio-release-dist`), and uploads nothing. Fix anything on the branch and run this block again, until it is green.
+Then dispatch the release workflow from the branch. From a branch it first builds the example app for Android and iOS the way an app installed from npm builds, on the libraries the podspec and `build.gradle` fetch from the pinned SDK release; then it runs `scripts/build-release.sh` on macOS — the pinned Brain, the generated code, the typecheck and the host checks, `prepack`, and the two tarballs opened and checked again — keeps the result on the run (`react-native-spritestudio-release-dist`), and uploads nothing. Fix anything on the branch and run this block again, until it is green.
 
 ```bash
 BRANCH=$(git branch --show-current | grep '^release/')
@@ -257,7 +257,7 @@ It runs anywhere, but off macOS it skips `check-mask` and `check-shader`, which 
 
 ワークフローの 2 つの実行、手順 3 の QA ビルドと手順 5 の Release は、どちらも代わりに Mac の手元で実行できます。ワークフローが実行するのは、サンプルパックの変換を除けば、その手順が名前を挙げるスクリプトだけだからです。それらのスクリプトはホストチェックを実行するので、この経路にはその検査に要るもの、つまりホスト用の Brain をビルドする Rust と `flatc`、それに `pnpm run deploy-examples` で変換したサンプルパックも必要です（検査の一覧は [CONTRIBUTING.md](./CONTRIBUTING.md) にあります）。
 
-リリースは `main` 上のタグです。先にタグを push し、ビルドはその後です。バージョンは `packages/react-native-spritestudio/package.json` の `version` です。`packages/react-native-spritestudio-ui/package.json` も同じバージョンを持ち、そのバージョンの `react-native-spritestudio` を peer として受け取ります。食い違う組はリリースビルドが拒否します。同梱する SDK は、それとは別に `scripts/SDK_VERSION.txt` で固定します。タグはバージョンの頭に `v` を付けたもので、食い違うタグはリリースビルドが拒否します。ブランチは git-flow です。`develop` が統合ブランチで、`main` にはリリース済みのコミットだけが入ります。`release/X.Y` は 1 回のリリースの間だけ使います。`develop` の作業を出すリリースなら `develop` から、タグの上に修正だけを載せるリリースならその系統の最新のタグから切り、リリースが済んだら消します。
+リリースは `main` 上のタグです。先にタグを push し、ビルドはその後です。バージョンは `packages/react-native-spritestudio/package.json` の `version` です。`packages/react-native-spritestudio-ui/package.json` も同じバージョンを持ち、そのバージョンの `react-native-spritestudio` を peer として受け取ります。食い違う組はリリースビルドが拒否します。アプリのビルドがダウンロードする SDK のリリースは、それとは別に `scripts/SDK_VERSION.txt` で固定します。タグはバージョンの頭に `v` を付けたもので、食い違うタグはリリースビルドが拒否します。ブランチは git-flow です。`develop` が統合ブランチで、`main` にはリリース済みのコミットだけが入ります。`release/X.Y` は 1 回のリリースの間だけ使います。`develop` の作業を出すリリースなら `develop` から、タグの上に修正だけを載せるリリースならその系統の最新のタグから切り、リリースが済んだら消します。
 
 どのブロックも、新しいシェルで書かれたとおりに実行できます。必要なものはチェックアウト・git・GitHub から求めます。手で設定する値は 1 つで、リリースするバージョンを手順 1 と 2 の `<version>` に `7.0.1` のように埋めます。埋めずに実行すると、その行は構文エラーで止まります。空でもそれだけでは止まらない値は `${VAR:?}` で読みます。`TAG` が空だと、`gh release download` が最新の Release を取ってきてしまうためです。
 
@@ -284,7 +284,7 @@ git fetch origin --tags &&
   git switch -C "$BRANCH" "${BASE:?}"
 ```
 
-どちらの場合も、リリースが同梱するのは、ブランチの `scripts/SDK_VERSION.txt` が指す SpriteStudio-SDK のリリースです。`cat scripts/SDK_VERSION.txt` で出力できます。別のリリースを同梱するときは、ブランチ上でこのファイルを書き換えて単独のコミットにします。手順 3 の QA ビルドが、そのタグで Brain を導入します。
+どちらの場合も、リリースが固定するのは、ブランチの `scripts/SDK_VERSION.txt` が指す SpriteStudio-SDK のリリースです。`cat scripts/SDK_VERSION.txt` で出力できます。tarball はその版と static-libs のアーカイブのチェックサムを持ち、アプリの最初のビルドがそのリリースからアーカイブをダウンロードします。そのため、その SDK のリリースは、固定している npm の版がある限り公開したままにします。別のリリースに固定するときは、ブランチ上でこのファイルを書き換えて単独のコミットにします。手順 3 の QA ビルドが、そのタグで Brain を導入します。
 
 続けて依存を最新にし、単独のコミットにします。`pnpm update -r` は、ワークスペースの各パッケージを、範囲が許すいちばん新しい版に上げます。新しくインストールしたときに解決される版で、手順 3 の検査はこの版で回ります。メジャーバージョンを上げるのはコードの変更なので、ここではなく`develop` への通常のプルリクエストで行います。
 
@@ -313,7 +313,7 @@ git push -u origin "${BRANCH:?}" &&
   gh pr create -B main -H "${BRANCH:?}" --title "Release v$(node -p "require('./packages/react-native-spritestudio/package.json').version")" --body ""
 ```
 
-続けて、ブランチからリリースワークフローを実行します。ブランチからの実行では、macOS で `scripts/build-release.sh` を実行し（ピンした Brain、生成コード、型チェックとホストチェック、`prepack`、そして完成した 2 つの tarball を開き直しての検査）、結果を run に残して（`react-native-spritestudio-release-dist`）、何もアップロードしません。問題があればブランチで直し、緑になるまでこのブロックを繰り返します。
+続けて、ブランチからリリースワークフローを実行します。ブランチからの実行では、まず npm から入れたアプリと同じように、podspec と `build.gradle` が固定した SDK のリリースから取得するライブラリで、example アプリを Android と iOS 向けにビルドします。続けて macOS で `scripts/build-release.sh` を実行し（ピンした Brain、生成コード、型チェックとホストチェック、`prepack`、そして完成した 2 つの tarball を開き直しての検査）、結果を run に残して（`react-native-spritestudio-release-dist`）、何もアップロードしません。問題があればブランチで直し、緑になるまでこのブロックを繰り返します。
 
 ```bash
 BRANCH=$(git branch --show-current | grep '^release/')

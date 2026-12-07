@@ -14,7 +14,7 @@
 #   native/libs/ios/libssruntime.xcframework   (device arm64 + simulator fat)
 #   native/libs/android/<abi>/libssruntime.a   (arm64-v8a, armeabi-v7a, x86_64)
 #   native/include/ssruntime.h                 (cbindgen output, the C-API)
-#   (and removes the pinned release's VERSION / BUILD_MODE, if present)
+#   (and removes the pinned release's VERSION / BUILD_MODE / SHA256SUMS, if present)
 #   native/LICENSE.md, native/THIRD-PARTY-LICENSES.ssruntime.md
 #
 # STATIC slices on purpose: the iOS podspec vendors the
@@ -105,8 +105,8 @@ place_header() {
 }
 
 # The release archive ships these next to the binaries, and the npm package
-# redistributes the Brain — so a submodule build has to place them too, or a
-# locally built package would ship without the notices it owes.
+# carries them for the Brain an app links — so a submodule build has to place
+# them too, or a locally built package would ship without the notices it owes.
 place_licenses() {
     cp "${SDK_DIR}/LICENSE.md" "${TARGET_DIR}/" 2>/dev/null || true
     cp "${SDK_DIR}/target/licenses/THIRD-PARTY-LICENSES.ssruntime.md" "${TARGET_DIR}/" 2>/dev/null || true
@@ -115,11 +115,12 @@ place_licenses() {
     fi
 }
 
-# Both files describe the pinned release, and a local build is not it. Removed
-# rather than stamped: download-sdk then reinstalls, and prepack refuses.
+# The three files describe the pinned release, and a local build is not it.
+# Removed rather than stamped: download-sdk then reinstalls, prepack refuses, and
+# the podspec and build.gradle fetch nothing to sit beside a local slice.
 place_version() {
-    rm -f "${TARGET_DIR}/VERSION" "${TARGET_DIR}/BUILD_MODE"
-    echo "  VERSION / BUILD_MODE removed (a local build is not the pinned release)"
+    rm -f "${TARGET_DIR}/VERSION" "${TARGET_DIR}/BUILD_MODE" "${TARGET_DIR}/SHA256SUMS"
+    echo "  VERSION / BUILD_MODE / SHA256SUMS removed (a local build is not the pinned release)"
 }
 
 build_ios() {

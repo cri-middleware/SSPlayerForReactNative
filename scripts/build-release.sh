@@ -28,8 +28,12 @@
 #   lib/ absent — main and types point into it, and it is gitignored, so a pack
 #   that skipped `bob build` ships a package with no entry point.
 #
-#   Half a Brain — `build-runtime` without Xcode writes the Android slices and
-#   no xcframework. That package installs and then fails to link on iOS.
+#   The libraries back in — the podspec and build.gradle fetch them from the
+#   pinned release, so a `files` entry that takes native/libs would put them in
+#   every install again, and nothing would fail.
+#
+#   No checksum to fetch against — without native/SHA256SUMS an app's build has
+#   nothing to fetch, and fails at `pod install` and in Gradle.
 #
 #   A licence left behind: `files` can list the headers and miss the text beside
 #   them.
@@ -45,10 +49,6 @@ PKG_DIR="${ROOTDIR}/packages/react-native-spritestudio"
 UI_DIR="${ROOTDIR}/packages/react-native-spritestudio-ui"
 
 STAGES="install sdk codegen checks pack"
-
-# What `build-runtime` writes and the podspec/CMake read. The Brain ships no
-# 32-bit x86.
-ANDROID_ABIS="arm64-v8a armeabi-v7a x86_64"
 
 # --- options ----------------------------------------------------------------
 
@@ -293,8 +293,8 @@ if stage sdk "$sdk_what"; then
         build)
             # Release, always: prepack refuses a debug Brain and a release asset
             # is a release build. Only Xcode can produce the iOS half, so
-            # elsewhere this builds the Android slices and the verification
-            # below reports the tarball as the half-platform one it is.
+            # elsewhere this builds the Android slices. Neither half goes in
+            # the package: the rehearsal lists what an upload would carry.
             if [ "$HOST" = "Darwin" ]; then
                 "${SCRIPTDIR}/build-runtime.sh" build=release
             else
@@ -545,27 +545,16 @@ if [ "$VERIFY" = "yes" ] && [ -f "$ENTRIES" ]; then
             *'*'*) continue ;;
             # Absent by construction for a local Brain, which is what makes a
             # rehearsal a rehearsal.
-            native/VERSION|native/BUILD_MODE) [ "$SHIPPABLE" = "yes" ] || continue ;;
+            native/VERSION|native/BUILD_MODE|native/SHA256SUMS) [ "$SHIPPABLE" = "yes" ] || continue ;;
         esac
         has_entry "$entry" || has_prefix "${entry}/" \
             || fail "'${entry}' is in the files allow-list but not in the package"
     done <<< "$(node -p "(require('${PKG_DIR}/package.json').files || []).join('\n')")"
 
-    # 4. the Brain, both platforms. A package with one of them installs and then
-    #    fails to link on the other — so this is fatal, except in the one case
-    #    where the host was never able to produce the iOS half.
-    if has_prefix "native/libs/ios/libssruntime.xcframework/"; then
-        grep -q '^native/libs/ios/libssruntime\.xcframework/.*\.a$' "$ENTRIES" \
-            || fail "the iOS xcframework carries no static library"
-    elif [ "$SHIPPABLE" = "yes" ] || [ "$SDK" != "build" ] || [ "$HOST" = "Darwin" ]; then
-        fail "no iOS xcframework in the package (build it on macOS, or use sdk=download)"
-    else
-        echo "   note: no iOS xcframework — ${HOST} cannot build one, and only sdk=download carries it"
-    fi
-    for abi in $ANDROID_ABIS; do
-        has_entry "native/libs/android/${abi}/libssruntime.a" \
-            || fail "no Android ${abi} slice in the package"
-    done
+    # 4. the Brain: none of its libraries, and what an app's build needs to
+    #    fetch them. The header is compiled against them, so it ships.
+    ! has_prefix "native/libs/" \
+        || fail "native/libs is in the package — the podspec and build.gradle fetch it from the pinned release"
     has_entry "native/include/ssruntime.h" || fail "native/include/ssruntime.h is missing — cpp/ includes it"
 
     # 5. the licences the package promises to carry. THIRD_PARTY_NOTICES.md
@@ -637,6 +626,11 @@ if [ "$VERIFY" = "yes" ] && [ -f "$ENTRIES" ]; then
         packed_sdk=$(tar -xzOf "$PACKED" package/native/VERSION 2>/dev/null | tr -d ' \r\n' || true)
         [ "$packed_mode" = "release" ] || fail "the tarball carries a '${packed_mode}' Brain — a debug build ships as a slow player with nothing to say why"
         [ "$packed_sdk" = "$PINNED" ] || fail "the tarball carries SDK '${packed_sdk}', expected the pinned ${PINNED}"
+        # The line the podspec and build.gradle split into a checksum and an
+        # archive name.
+        packed_sums=$(tar -xzOf "$PACKED" package/native/SHA256SUMS 2>/dev/null || true)
+        printf '%s\n' "$packed_sums" | grep -Eqx '[0-9a-f]{64}  [^ ]+\.zip' \
+            || fail "the tarball's native/SHA256SUMS is not one '<sha256>  <archive>.zip' line"
     fi
 
     # 10. the UI package, from its own listing: its entry points, what its

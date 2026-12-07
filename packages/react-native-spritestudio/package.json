@@ -5,6 +5,11 @@
   "license": "BSD-3-Clause",
   "main": "lib/module/index.js",
   "types": "lib/typescript/index.d.ts",
+  "//files": [
+    "No native/libs: the podspec and build.gradle fetch the libraries from the",
+    "SpriteStudio-SDK release native/VERSION names and check them against",
+    "native/SHA256SUMS, so they reach an app's build without riding in every install."
+  ],
   "files": [
     "src",
     "docs",
@@ -19,10 +24,10 @@
     "android/src",
     "third_party/flatbuffers/include",
     "third_party/flatbuffers/LICENSE",
-    "native/libs",
     "native/include",
     "native/VERSION",
     "native/BUILD_MODE",
+    "native/SHA256SUMS",
     "native/LICENSE.md",
     "native/THIRD-PARTY-LICENSES.ssruntime.md",
     "app.plugin.js",
