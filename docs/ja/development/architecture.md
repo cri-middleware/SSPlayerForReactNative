@@ -61,7 +61,7 @@ flowchart TD
 - **tick の判断**は、プレイヤーの更新が描くものを変えうるか、つまり tick を続けるかを決めます。
 - **`.ssab` の読み取り**は、描画に要るのに Brain が渡さないものを読みます。**アセットの探索**は、パックが変換時の配置を保つ、アプリのネイティブアセットのディレクトリを見つけます。
 
-**周辺:** Expo の config plugin が、パックのディレクトリをネイティブアセットとして同梱し、アーキテクチャを絞ります。Brain とそのヘッダーは `download-sdk` か `build-runtime` が置くもので、git には無いものです。ホスト側のチェックは、組み立て・マスク・tick の判断をホストの Brain とリンクして確かめます（[ビルドガイド](./build.md#checks)の `check-*` コマンド）。
+**周辺:** Expo の config plugin が、パックのディレクトリをネイティブアセットとして同梱し、アーキテクチャを絞ります。Brain とそのヘッダーは `download-sdk` か `build-runtime` が置くもので、git には無いものです。アプリでは、podspec と `build.gradle` が固定したリリースからライブラリをダウンロードします。ホスト側のチェックは、組み立て・マスク・tick の判断をホストの Brain とリンクして確かめます（[ビルドガイド](./build.md#checks)の `check-*` コマンド）。
 
 ## この作りになっている理由 {#why-it-is-built-the-way-it-is}
 

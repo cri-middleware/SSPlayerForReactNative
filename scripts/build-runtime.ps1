@@ -155,13 +155,15 @@ Copy-Item $header (Join-Path $targetDir "include/ssruntime.h") -Force
 Write-Host "  include/ssruntime.h"
 
 # The release archive ships these next to the binaries, and the npm package
-# redistributes the Brain — so a submodule build has to place them too.
+# carries them for the Brain an app links — so a submodule build has to place
+# them too.
 Copy-Item (Join-Path $sdkDir "LICENSE.md") $targetDir -Force -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $sdkDir "target/licenses/THIRD-PARTY-LICENSES.ssruntime.md") $targetDir -Force -ErrorAction SilentlyContinue
 
 # See the .sh: the pinned release's files, which a local build is not.
 Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $targetDir "VERSION")
 Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $targetDir "BUILD_MODE")
-Write-Host "  VERSION / BUILD_MODE removed (a local build is not the pinned release)"
+Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $targetDir "SHA256SUMS")
+Write-Host "  VERSION / BUILD_MODE / SHA256SUMS removed (a local build is not the pinned release)"
 
 Write-Host "Done."

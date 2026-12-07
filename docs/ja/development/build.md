@@ -38,7 +38,7 @@ pnpm run download-sdk
 pnpm run build-runtime build=release
 ```
 
-`build-runtime` は `SpriteStudio-SDK/` submodule から同じレイアウトへビルドしますが、`VERSION` と `BUILD_MODE` は書かず（あれば消し）、そのため両者が混同されることはありません。ビルドする各プラットフォーム向けのターゲットを入れた Rust が必要で、iOS には Xcode、Android には NDK と `cargo-ndk` が要ります。`platform` を省くと `all` になるので、ツールチェーンが片方だけなら `platform=ios` か `platform=android` を指定してください。Windows では Android スライスのみを対象とします（iOS の xcframework には Xcode が必要）ので、そこでの完全な答えは `download-sdk` です。
+`build-runtime` は `SpriteStudio-SDK/` submodule から同じレイアウトへビルドしますが、`VERSION`・`BUILD_MODE`・`SHA256SUMS` は書かず（あれば消し）、そのため両者が混同されることはありません。ビルドする各プラットフォーム向けのターゲットを入れた Rust が必要で、iOS には Xcode、Android には NDK と `cargo-ndk` が要ります。`platform` を省くと `all` になるので、ツールチェーンが片方だけなら `platform=ios` か `platform=android` を指定してください。Windows では Android スライスのみを対象とします（iOS の xcframework には Xcode が必要）ので、そこでの完全な答えは `download-sdk` です。
 
 `build-runtime` は `key=value` 形式の引数を取り、submodule 以外の SDK チェックアウトを指す `$SSSDK` を尊重します。`download-sdk` はチェックアウトを読まず、オプションは `--force` だけです。
 
@@ -50,7 +50,7 @@ pnpm run download-sdk --force
 ::: warning 計測の前に release でビルドしてください
 `build=debug` の Brain は他のすべてのコストを覆い隠し、ベンチマークが見つけようとしている差を平坦にします。
 
-2 つのインストールは意図的に区別されています。`download-sdk` はインストールしたものの横にリリースの版とビルドモードを記録し、`build-runtime` はどちらも記録せず、ビルドモードの記録を消します。これにより `prepack` が、ローカルビルドや debug ビルドの Brain に対して作られた tarball の公開を拒否できます。
+2 つのインストールは意図的に区別されています。`download-sdk` はインストールしたものの横に、リリースの版、ビルドモード、アーカイブのチェックサムを記録します。`build-runtime` はどれも記録せず、あれば消します。これにより `prepack` が、ローカルビルドや debug ビルドの Brain に対して作られた tarball の公開を拒否できます。tarball が持つのはこの記録で、ライブラリは持ちません。アプリの podspec と `build.gradle` が、その版のアーカイブをダウンロードしてそのチェックサムと照合します。
 :::
 
 ## サンプルパックを変換する

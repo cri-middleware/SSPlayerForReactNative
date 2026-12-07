@@ -86,7 +86,8 @@ and runs the draw. Under the context:
 
 **Around it:** the Expo config plugin ships pack directories as native assets and
 narrows the architectures; the Brain and its headers come from `download-sdk` or
-`build-runtime` and are not in git; and the host-side checks link the bake, the mask
+`build-runtime` and are not in git, and in an app the podspec and `build.gradle`
+download the libraries from the pinned release; and the host-side checks link the bake, the mask
 code and the tick decision against the host Brain (the `check-*` commands on the
 [Build Guide](./build.md#checks)).
 

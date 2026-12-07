@@ -18,8 +18,10 @@ apply plugin: "com.android.library"
 // react-native-nitro-modules.
 apply plugin: "org.jetbrains.kotlin.android"
 
-// Written next to the binaries by scripts/download-sdk.sh; "unknown" means the
-// Brain came from a local build instead.
+// Written next to the binaries by scripts/download-sdk.sh and carried in the npm
+// tarball, so it names the release the libraries in native/ come from, whether
+// installed in a checkout or fetched below; "unknown" means the Brain came from a
+// local build instead.
 def sdkVersionFile = file("../native/VERSION")
 def sdkVersion = sdkVersionFile.exists() ? sdkVersionFile.text.trim() : "unknown"
 
@@ -91,6 +93,88 @@ android {
 repositories {
   google()
   mavenCentral()
+}
+
+// The npm tarball carries no libssruntime. native/VERSION names the
+// SpriteStudio-SDK release it was packed against, and native/SHA256SUMS the
+// checksum of that release's static-libs archive. Without native/libs/android —
+// every install from npm — Gradle resolves the archive like any other dependency,
+// so it is cached in the Gradle user home and follows --offline and the proxy in
+// gradle.properties; it is then checked against that checksum and its Android
+// slices unpacked into native/libs/android, the layout download-sdk and
+// build-runtime write in a checkout and CMakeLists.txt reads. This runs while the
+// script is evaluated, not as a task, so the libraries are there before anything
+// configures CMake, an IDE sync included. REACT_NATIVE_SPRITESTUDIO_BINARIES_URL
+// replaces the release host: a mirror, or a file:// directory laid out as
+// <version>/<archive>.
+def nativeDir = file("../native")
+def androidLibs = new File(nativeDir, "libs/android")
+def pinnedSums = new File(nativeDir, "SHA256SUMS")
+if (!androidLibs.exists() && pinnedSums.exists() && sdkVersionFile.exists()) {
+  def (expected, asset) = pinnedSums.text.trim().split(/\s+/) as List
+  def baseUrl = (System.getenv("REACT_NATIVE_SPRITESTUDIO_BINARIES_URL")
+      ?: "https://github.com/cri-middleware/SpriteStudio-SDK/releases/download").replaceAll('/+$', '')
+  def releaseGroup = "spritestudio-sdk-release"
+  repositories {
+    exclusiveContent {
+      forRepository {
+        ivy {
+          name = "SpriteStudio-SDK releases"
+          url = baseUrl
+          patternLayout { artifact "[revision]/[artifact].[ext]" }
+          metadataSources { artifact() }
+        }
+      }
+      filter { includeGroup releaseGroup }
+    }
+  }
+  def dot = asset.lastIndexOf(".")
+  logger.lifecycle("react-native-spritestudio: fetching the SpriteStudio runtime: ${baseUrl}/${sdkVersion}/${asset}")
+  def archive
+  try {
+    archive = configurations.detachedConfiguration(
+        dependencies.create("${releaseGroup}:${asset.substring(0, dot)}:${sdkVersion}@${asset.substring(dot + 1)}")
+    ).singleFile
+  } catch (Exception e) {
+    throw new GradleException(
+        "react-native-spritestudio: could not download ${baseUrl}/${sdkVersion}/${asset}.\n" +
+        "The first Gradle run fetches the SpriteStudio runtime from the SDK release this version " +
+        "of the package pins. Without access to github.com, set REACT_NATIVE_SPRITESTUDIO_BINARIES_URL " +
+        "to a mirror (https:// or file://) that holds ${sdkVersion}/${asset}.", e)
+  }
+
+  def digest = java.security.MessageDigest.getInstance("SHA-256")
+  archive.eachByte(1 << 16) { buffer, length -> digest.update(buffer, 0, length) }
+  def actual = digest.digest().encodeHex().toString()
+  if (actual != expected) {
+    throw new GradleException(
+        "react-native-spritestudio: ${archive} is not the archive this package pins " +
+        "(sha256 ${actual}, expected ${expected}).")
+  }
+
+  // Unpacked beside the target and renamed into place, so the slices appear
+  // whole or not at all.
+  def staging = new File(nativeDir, ".fetch-android-${UUID.randomUUID()}")
+  try {
+    new java.util.zip.ZipFile(archive).withCloseable { zip ->
+      zip.entries().findAll { !it.directory && it.name.startsWith("libs/android/") }.each { entry ->
+        def out = new File(staging, entry.name)
+        out.parentFile.mkdirs()
+        zip.getInputStream(entry).withCloseable { input -> out.withOutputStream { it << input } }
+      }
+    }
+    def unpacked = new File(staging, "libs/android")
+    if (!unpacked.isDirectory()) {
+      throw new GradleException(
+          "react-native-spritestudio: ${asset} (${sdkVersion}) has no libs/android — the SDK release layout changed.")
+    }
+    androidLibs.parentFile.mkdirs()
+    if (!unpacked.renameTo(androidLibs) && !androidLibs.exists()) {
+      throw new GradleException("react-native-spritestudio: could not move ${unpacked} to ${androidLibs}.")
+    }
+  } finally {
+    staging.deleteDir()
+  }
 }
 
 dependencies {
