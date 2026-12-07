@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   release the package pins and check it against the checksum the package carries. Builds without
   access to github.com set `REACT_NATIVE_SPRITESTUDIO_BINARIES_URL` to a mirror.
 
+### Fixed
+- **The Android build raises no Gradle deprecation warnings from this package.** `android/build.gradle`
+  set `namespace`, `prefab` and `buildConfig` with the space syntax, which Gradle 9 deprecates and
+  Gradle 10 removes.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 ### Fixed
