@@ -249,6 +249,8 @@ pnpm run build-release
 
 It runs anywhere, but off macOS it skips `check-mask` and `check-shader`, which link the macOS-only host `libskia`, and without `flatc` it skips what needs it — which is why `pnpm run release` runs only on macOS, and only with `flatc`. **`sdk=build` cannot pack**: `prepack` refuses a Brain that is not the pinned release, so that mode rehearses everything and reports the file list instead of producing a tarball.
 
+**`flatc` has to be the FlatBuffers release the package vendors.** `check-framedata` regenerates `cpp/format/` with it and compares the result with the committed headers, which assert at compile time the version of `third_party/flatbuffers` they were generated for. Homebrew's `flatbuffers`, which the workflow installs as well, moves ahead of that submodule, and the check then calls `cpp/format/` stale and stops the build. Regenerating alone does not fix it, since the new headers do not compile against the older vendored ones: on the branch, move the submodule to the tag of that `flatc`'s version, run `pnpm run generate-fbs-code`, and note the update in the version's changelog section.
+
 <br>
 
 ---
@@ -503,3 +505,5 @@ pnpm run build-release
 ```
 
 どの OS でも動きますが、macOS 以外では `check-mask` と `check-shader` を飛ばし（macOS 専用のホスト `libskia` をリンクするため）、`flatc` が無ければそれを使う検査を飛ばします。`pnpm run release` が macOS でしか動かず、`flatc` を必須にしているのはこのためです。**`sdk=build` では pack できません。** `prepack` がピンしたリリース以外の Brain を拒否するため、このモードは一通りリハーサルしてファイル一覧を報告するだけになります。
+
+**`flatc` は、パッケージが同梱する FlatBuffers と同じ版でなければなりません。** `check-framedata` はそれで `cpp/format/` を生成し直し、コミット済みのヘッダーと比べます。ヘッダーは、生成元の `third_party/flatbuffers` の版をコンパイル時に検査しています。ワークフローも入れる Homebrew の `flatbuffers` はこの submodule より先に上がり、そのとき検査は `cpp/format/` が古いと言ってビルドを止めます。生成し直すだけでは直りません。新しいヘッダーは古い同梱版とコンパイルできないためです。ブランチで submodule をその `flatc` の版のタグへ動かし、`pnpm run generate-fbs-code` を実行して、その版の changelog の節に更新を書きます。
