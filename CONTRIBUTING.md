@@ -61,6 +61,9 @@ community forum rather than the tracker; see [SUPPORT.md](./SUPPORT.md).
 4. Keep the change scoped to one thing.
 5. Describe what you verified, and on which platform: iOS and Android drawing can differ, so check
    both on the example's Viewer screen.
+6. Note what users will notice — a fix, a new feature, a change in behaviour, a dependency the
+   release ships — under `## [Unreleased]` in `CHANGELOG.md`, adding the heading if there is none.
+   A release gives that section its version and date.
 
 ### Branching & releases
 
@@ -261,6 +264,7 @@ licensed under the project's [LICENSE.md](./LICENSE.md).
 3. CI が回せない検証を手元で実行してください（[開発環境](#開発環境のセットアップ)）。
 4. 変更は 1 つの目的に絞ってください。
 5. **何を、どのプラットフォームで確認したか**を書いてください。iOS と Android は描画が分かれることがあるので、example の Viewer 画面で両方を確かめてください。
+6. 利用者に見える変更（修正・機能の追加・挙動の変更・リリースに含まれる依存の更新）は、`CHANGELOG.md` の `## [Unreleased]` に書いてください。見出しが無ければ足してください。リリースのときに、その節に版と日付が付きます。
 
 ### ブランチとリリース
 
