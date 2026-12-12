@@ -48,6 +48,12 @@ git commit -m "chore(deps): update within their ranges" -- pnpm-lock.yaml pnpm-w
 
 In one commit. Set `version` in both packages, and the UI package's `react-native-spritestudio` peer, to `<version>`, and date the version's heading in `CHANGELOG.md` as `## [X.Y.Z] - YYYY-MM-DD`, adding the heading on a patch release.
 
+Before dating the heading, read `## [Unreleased]` in `CHANGELOG.md` against what reached this branch since the last release, which the next block lists. Add an entry for a change users will notice that has none. An entry for a fix to a change made since the last release describes a problem no release had: fold it into that change's entry. Take out the entry for a change that was reverted.
+
+```bash
+git log --first-parent --format='%s%n%w(0,4,4)%b' "$(git describe --tags --abbrev=0)"..HEAD
+```
+
 ```bash
 # set "version" in both packages' package.json and the -ui's react-native-spritestudio peer to <version>, and date the heading in CHANGELOG.md, then:
 git add packages/react-native-spritestudio packages/react-native-spritestudio-ui CHANGELOG.md
@@ -296,6 +302,12 @@ git commit -m "chore(deps): update within their ranges" -- pnpm-lock.yaml pnpm-w
 ### 2. バージョン、CHANGELOG
 
 1 コミットで行います。両パッケージの `version` と、UI パッケージの `react-native-spritestudio` の peer を `<version>` にし、`CHANGELOG.md` のそのバージョンの見出しに日付を入れて `## [X.Y.Z] - YYYY-MM-DD` とします。パッチリリースでは見出しを足します。
+
+見出しに日付を入れる前に、`CHANGELOG.md` の `## [Unreleased]` を、前のリリースからこのブランチに入ったものと突き合わせます。次のブロックがそれを一覧にします。利用者に見える変更なのに項目が無ければ足します。前のリリースのあとに入れた変更をさらに直した修正は、どのリリースにも無かった問題の修正なので、その変更の項目に畳みます。revert した変更の項目は消します。
+
+```bash
+git log --first-parent --format='%s%n%w(0,4,4)%b' "$(git describe --tags --abbrev=0)"..HEAD
+```
 
 ```bash
 # 両パッケージの package.json の "version" と、-ui の react-native-spritestudio の peer を <version> にし、CHANGELOG.md の見出しに日付を入れてから:
