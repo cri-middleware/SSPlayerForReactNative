@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   1 MB. The first `pod install` and the first Gradle build download it from the SpriteStudio-SDK
   release the package pins and check it against the checksum the package carries. Builds without
   access to github.com set `REACT_NATIVE_SPRITESTUDIO_BINARIES_URL` to a mirror.
+- **The FlatBuffers headers the package ships are 26.12.11, up from 25.12.19.** How a `.ssab` is
+  read and drawn does not change.
 
 ### Fixed
 - **The Android build raises no Gradle deprecation warnings from this package.** `android/build.gradle`
