@@ -76,3 +76,4 @@ minimumReleaseAgeExclude:
   - nitro-core@0.37.2
   - nitrogen@0.37.2
   - react-native-nitro-modules@0.37.2
+  - "@types/react@19.3.4"
