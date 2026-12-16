@@ -66,12 +66,10 @@ export class SsInternalPlayer {
   isPlayingForward = true
   /** What `needsDraw` answers; a test sets it false to stand for an unchanged frame. */
   needsDraw = true
-  /** Whether the pack has an effect or instance part, which a pause leaves running. */
-  hasOwnClocks = true
 
-  /** The real one's rule: playing, and not paused unless something keeps its own clock. */
+  /** The real one's rule, for a player with nothing on its track stack but track 0. */
   get advances(): boolean {
-    return this.isPlaying && (!this.isPausing || this.hasOwnClocks)
+    return this.isPlaying && !this.isPausing
   }
   frameNo = 0
   frameRate = 30

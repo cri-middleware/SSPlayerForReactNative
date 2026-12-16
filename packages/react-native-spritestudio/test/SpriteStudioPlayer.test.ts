@@ -549,9 +549,10 @@ describe('advance', () => {
     expect(internal.names()).not.toContain('advance')
   })
 
-  // As in SSPlayerForWeb: a stopped player builds no frame, steps no effect
-  // and fires nothing, so a view of one costs next to nothing.
-  it('holds a stopped player where it is, and advances a paused one', async () => {
+  // A player that is not playing builds no frame, steps no effect and fires
+  // nothing, so a view of one costs next to nothing. A pause is no exception for
+  // independent effects and sub-animations: they stop with the player.
+  it('holds a paused or stopped player where it is', async () => {
     const player = await loaded()
     const internal = SsInternalPlayer.last()
     const advances = (): number => internal.names('advance').length
@@ -563,29 +564,17 @@ describe('advance', () => {
     player.advance(16)
     expect(advances()).toBe(1)
 
-    // A paused player's independent effects and sub-animations keep running.
     player.pause()
+    player.advance(16)
+    expect(advances()).toBe(1)
+
+    player.resume()
     player.advance(16)
     expect(advances()).toBe(2)
 
     player.stop()
     player.advance(16)
     expect(advances()).toBe(2)
-  })
-
-  // A pause moves only the parts that keep their own clock, and only effect
-  // and instance parts can — so `playing={false}` on a pack with neither holds
-  // like a stop.
-  it('holds a paused player that has no effect or instance part', async () => {
-    const player = await loaded()
-    const internal = SsInternalPlayer.last()
-    internal.hasOwnClocks = false
-    player.play()
-    player.pause()
-
-    player.advance(16)
-
-    expect(internal.names()).not.toContain('advance')
   })
 })
 

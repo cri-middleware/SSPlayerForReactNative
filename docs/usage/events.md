@@ -61,7 +61,7 @@ silent under the ringer switch without `expo-audio`'s `setAudioModeAsync({ plays
 
 **Skip what a seek lands on.** A `seek` makes the next update the player runs report the keys of the
 frame it landed on — user data and signals as well as audio — though the playhead crossed none of them:
-at once while playing, and for a seek made while paused, by the first tick after `resume()`. To keep a
+at once while playing, and for a seek made while paused, on the first tick after `resume()`. To keep a
 seek silent, skip the keys the first update after it reports whose `frameNo` is the landing frame. The
 first frame after `play()` is meant to sound.
 

@@ -257,9 +257,8 @@ export class SsInternalPlayer {
     return this.context?.isPausing ?? false
   }
   /**
-   * Whether {@link advance} can change the frame: playing, and not paused
-   * unless an effect or instance part keeps its own clock. After track 0 has
-   * finished, while another track or a fade still moves — see the spec.
+   * Whether {@link advance} can change the frame: playing, and not paused.
+   * After track 0 has finished, while another track or a fade still moves — see the spec.
    */
   get advances(): boolean {
     return this.context?.advances ?? false

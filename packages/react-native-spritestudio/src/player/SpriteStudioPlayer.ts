@@ -1149,7 +1149,7 @@ export class SpriteStudioPlayer implements SpriteStudioPlayerApi {
    * that frame's hide: the animation's own, and a {@link setPartOverrides}
    * `hide: true` too, on every descendant it hides when `cascade` is set. An
    * override shows up once the player next advances or seeks, and at once on
-   * a stopped player. False for an
+   * a paused or stopped player. False for an
    * unknown name, an out-of-range index and before the first `advance`;
    * {@link findPartIndex} is the existence test.
    */
@@ -1937,13 +1937,12 @@ export class SpriteStudioPlayer implements SpriteStudioPlayerApi {
   /**
    * Advances the animation and dispatches the frame's events.
    *
-   * A stopped player (never played, stopped, or finished) holds its frame:
-   * nothing advances, its parts with independent playback included, as in
-   * SSPlayerForWeb. A paused one still advances, so those keep running, unless
-   * it has no effect or instance part, in which case nothing could move. A
-   * finished one still advances while the rest of the stack moves the pose:
-   * track 0 ending does not stop the clock that runs on — see
-   * `SsContext.advances`.
+   * A player that is not playing (never played, paused, stopped, or finished)
+   * holds its frame: nothing advances, its parts with independent playback
+   * included. A finished one still advances while the rest of the stack moves
+   * the pose: track 0 ending does not stop the clock that runs on — see
+   * `SsContext.advances`. Its parts with independent playback stop with track 0
+   * even then.
    *
    * `isFinished` is a *state* the Brain latches until the next play/setup, so
    * `onAnimationFinished` is fired off its rising edge — polling the state itself would

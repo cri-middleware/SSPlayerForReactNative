@@ -158,7 +158,7 @@ describe('SpriteStudioScene', () => {
     for (const player of SpriteStudioPlayer.created) player.needsDraw = false
     await act(async () => stepFrame(16))
     expect(picture.value).toBe(first)
-    // Still advanced: a paused sprite's independent effects keep running.
+    // Still offered the tick: whether anything moves is the player's to judge.
     expect(a?.argsOf('advance')).toEqual([[16], [16]])
 
     if (b != null) b.needsDraw = true

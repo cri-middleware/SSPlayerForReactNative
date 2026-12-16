@@ -13,6 +13,12 @@
 // the rule against what the Brain itself does on the next ticks: whether a
 // source other than track 0's main one still moves its playhead.
 //
+// With it `ssplayer::SsSlotDelta`, the time a tick gives the effect and instance
+// slots: an independent child has to stop with track 0, and a slot runs it on
+// whatever it is given. Read after the update instead of before, the children
+// lose the tick track 0 finishes on; read off the clock instead of track 0, they
+// run on under an overlay.
+//
 // Usage: ssmotion_check [ssab] [once-animation] [loop-animation]
 //   ssab            default: example/assets/ss/Ringo/Ringo.ssab
 //   once-animation  default: attack1 — track 0's, played once; the shorter the faster
@@ -106,7 +112,7 @@ void CaseTrack0Source(const Fixture& fx) {
     Fail(std::string("cannot add '") + fx.loop + "' to track 0");
   } else if (PlayOut(ctx)) {
     Expect(ss_runtime_is_stack_in_motion(ctx), true, "the Brain: stack in motion");
-    Expect(ssplayer::SsAdvances(ctx, false), true, "advances");
+    Expect(ssplayer::SsAdvances(ctx), true, "advances");
     Expect(SourceMoves(ctx, source), true, "the Brain: the added source moves");
   }
   ss_runtime_destroy(ctx);
@@ -122,7 +128,7 @@ void CaseStill(const Fixture& fx, const char* what, bool (*still)(void* ctx, uin
   } else if (!still(ctx, ss_runtime_get_track_main_source(ctx, 1))) {
     Fail(std::string(what) + ": the call failed");
   } else if (PlayOut(ctx)) {
-    Expect(ssplayer::SsAdvances(ctx, false), false, "advances");
+    Expect(ssplayer::SsAdvances(ctx), false, "advances");
   }
   ss_runtime_destroy(ctx);
 }
@@ -134,16 +140,13 @@ void CaseHeard(const Fixture& fx) {
   if (!ss_runtime_set_track_animation(ctx, 1, fx.loop)) {
     Fail(std::string("cannot lay '") + fx.loop + "' on track 1");
   } else if (PlayOut(ctx)) {
-    Expect(ssplayer::SsAdvances(ctx, false), true, "advances");
+    Expect(ssplayer::SsAdvances(ctx), true, "advances");
     ss_runtime_pause(ctx);
-    Expect(ssplayer::SsAdvances(ctx, false), false, "advances, paused");
-    // A pause holds the stack, not an independent effect or instance: those
-    // keep their own clock, here as on a track 0 that is still playing.
-    Expect(ssplayer::SsAdvances(ctx, true), true, "advances, paused, with effect/instance parts");
+    Expect(ssplayer::SsAdvances(ctx), false, "advances, paused");
     ss_runtime_resume(ctx);
-    Expect(ssplayer::SsAdvances(ctx, false), true, "advances, resumed");
+    Expect(ssplayer::SsAdvances(ctx), true, "advances, resumed");
     ss_runtime_stop(ctx);
-    Expect(ssplayer::SsAdvances(ctx, true), false, "advances, stopped");
+    Expect(ssplayer::SsAdvances(ctx), false, "advances, stopped");
   }
   ss_runtime_destroy(ctx);
 }
@@ -158,7 +161,7 @@ void CaseFadeOut(const Fixture& fx) {
     // Read before each update, as Layer 3 does: the tick that completes the
     // fade is still sent, and is the one that draws the track at alpha 0.
     int ticked = 0;
-    while (ticked < 100 && ssplayer::SsAdvances(ctx, false)) {
+    while (ticked < 100 && ssplayer::SsAdvances(ctx)) {
       ss_runtime_update(ctx, kDeltaMs);
       ++ticked;
     }
@@ -169,16 +172,52 @@ void CaseFadeOut(const Fixture& fx) {
 }
 
 void CasePlaying(const Fixture& fx) {
-  std::printf("  track 0 still playing: a pause holds it unless a part keeps its own clock\n");
+  std::printf("  track 0 still playing: a pause or a stop holds it\n");
   void* ctx = Begin(fx);
   if (ctx == nullptr) return;
   ss_runtime_play(ctx);
-  Expect(ssplayer::SsAdvances(ctx, false), true, "advances");
+  Expect(ssplayer::SsAdvances(ctx), true, "advances");
   ss_runtime_pause(ctx);
-  Expect(ssplayer::SsAdvances(ctx, false), false, "advances, paused");
-  Expect(ssplayer::SsAdvances(ctx, true), true, "advances, paused, with effect/instance parts");
+  Expect(ssplayer::SsAdvances(ctx), false, "advances, paused");
   ss_runtime_stop(ctx);
-  Expect(ssplayer::SsAdvances(ctx, true), false, "advances, stopped");
+  Expect(ssplayer::SsAdvances(ctx), false, "advances, stopped");
+  ss_runtime_destroy(ctx);
+}
+
+void CaseSlotDelta(const Fixture& fx) {
+  std::printf("  the slots get a tick's time only while track 0 plays\n");
+  void* ctx = Begin(fx);
+  if (ctx == nullptr) return;
+  const auto timed = [ctx] { return ssplayer::SsSlotDelta(ctx, kDeltaMs) == kDeltaMs; };
+  const auto held = [ctx] { return ssplayer::SsSlotDelta(ctx, kDeltaMs) == 0.0f; };
+  if (!ss_runtime_set_track_animation(ctx, 1, fx.loop)) {
+    Fail(std::string("cannot lay '") + fx.loop + "' on track 1");
+    ss_runtime_destroy(ctx);
+    return;
+  }
+  Expect(held(), true, "held before the first play");
+  ss_runtime_play(ctx);
+  Expect(timed(), true, "timed, playing");
+  ss_runtime_pause(ctx);
+  Expect(held(), true, "held, paused");
+  ss_runtime_resume(ctx);
+  Expect(timed(), true, "timed, resumed");
+
+  // Read before each update, as `HybridSsContext::update()` does.
+  bool lastTimed = false;
+  for (int tick = 0; tick < kMaxTicks && !ss_runtime_is_finished(ctx); ++tick) {
+    lastTimed = timed();
+    ss_runtime_update(ctx, kDeltaMs);
+  }
+  Expect(ss_runtime_is_finished(ctx), true, "the Brain: track 0 finished");
+  Expect(lastTimed, true, "timed, the tick track 0 finishes on");
+  Expect(ssplayer::SsAdvances(ctx), true, "advances, on the overlay");
+  Expect(held(), true, "held, from the next tick on");
+
+  ss_runtime_play(ctx);
+  Expect(timed(), true, "timed, played again");
+  ss_runtime_stop(ctx);
+  Expect(held(), true, "held, stopped");
   ss_runtime_destroy(ctx);
 }
 
@@ -223,6 +262,7 @@ int main(int argc, char** argv) {
 
   std::printf("%s: '%s' once on track 0, '%s' looping on top\n", ssabPath, fx.once, fx.loop);
   CasePlaying(fx);
+  CaseSlotDelta(fx);
   CaseTrack0Source(fx);
   CaseHeard(fx);
   CaseFadeOut(fx);
