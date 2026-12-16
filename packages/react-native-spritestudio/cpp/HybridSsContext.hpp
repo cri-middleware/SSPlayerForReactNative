@@ -284,20 +284,23 @@ class HybridSsContext final : public HybridSsContextSpec,
 
   /// Drives every effect slot one tick at the current playhead.
   ///
-  /// `dtMilliseconds` is what `update()` was handed (0 for a seek) and `looped`
+  /// `dtMilliseconds` is the time the slots get, 0 for a seek, and `looped`
   /// the parent's loop edge for this tick. Called once the frame for the playhead is published,
   /// never from the draw: a part `frame_` hides steps without building its
   /// particles, but it still steps. Stepping must not be driven off
   /// `draw_order`, since the Brain drops a hidden effect from it and an
   /// independent one would then freeze in mid-air.
   void stepEffects(float dtMilliseconds, bool looped);
+  /// Every slot, effects and instances, one tick at the current playhead. For
+  /// the root `dtMilliseconds` is what `SsSlotDelta` gave it.
+  void stepSlots(float dtMilliseconds, bool looped);
 
-  /// Whether `update()` can change the frame. A pause moves only the parts that
-  /// keep their own clock, and only effect and instance parts can. Once track 0
-  /// has finished, only the rest of the stack still can. See `SsAdvances`.
+  /// Whether `update()` can change the frame. Nothing can in a pause, and once
+  /// track 0 has finished only the rest of the stack still can. See
+  /// `SsAdvances`.
   bool advances() const;
-  /// Whether this player has an effect or instance part: one keeps its own
-  /// clock through a pause, and moves on a tick that leaves the frame alone.
+  /// Whether this player has an effect or instance part: one can keep its own
+  /// clock, and then moves on a tick that leaves the frame alone.
   bool hasSlots() const;
   /// After a track call the Brain accepted: track 0's playhead may now be
   /// another animation's, and neither the pose nor the slots are where `frame_`
@@ -340,10 +343,6 @@ class HybridSsContext final : public HybridSsContextSpec,
   double generation_ = 0;
   double drawnGeneration_ = -1;
   bool stale_ = false;
-  /// Set by a track call, cleared once the instance and effect slots have been
-  /// stepped onto the playhead it left: by `refreshIfStale`, or by `update()`,
-  /// which steps them anyway.
-  bool slotsStale_ = false;
   float frameNo_ = 0.0f;
   /// Whether the DISPLAY frame keeps its fraction. On by default: this Player
   /// draws for applications, where interpolating between authored frames is the

@@ -135,7 +135,9 @@ a root player's next update can change what it draws — by the character's cloc
 not track 0's, since the track stack can keep moving the pose after track 0 ends —
 and a player that cannot change stops asking for frames. A copy of that judgement
 kept on this side froze poses that should move; `pnpm run check-motion` runs the
-decision against the host Brain.
+decision against the host Brain. Effects and instances with independent playback are the one
+thing read off track 0 instead: they run only while it plays, so a pause, a stop or its end
+holds them, even while another track keeps the player ticking.
 
 **Event reads are reads, not drains.** The runtime rebuilds its event lists on every collection, so
 reading twice in a tick returns the same events and never reading loses nothing. The per-frame read is

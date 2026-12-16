@@ -212,8 +212,7 @@ bool HybridSsContext::setupAnimation(const std::string& name) {
   buildInstanceChildren();
   instances_.reset();
   refreshFrame();
-  stepEffects(0.0f, false);
-  instances_.step(ctx_, frameNo_, 0.0f, false);
+  stepSlots(0.0f, false);
   return true;
 }
 
@@ -222,6 +221,8 @@ double HybridSsContext::update(double dtMilliseconds) {
   // Before the update, as `advances()` is read: the tick that completes a fade
   // still moves the pose, and after it the stack reports at rest.
   const bool stackMoves = ::ssplayer::SsStackMovesPose(ctx_);
+  // Before it too: the tick track 0 finishes on is still the children's.
+  const float slotDt = ::ssplayer::SsSlotDelta(ctx_, static_cast<float>(dtMilliseconds));
   // Passed through unconverted: the C-API's delta is milliseconds, and so is
   // this spec's, deliberately — see the spec comment.
   frameNo_ = ss_runtime_update(ctx_, static_cast<float>(dtMilliseconds));
@@ -232,19 +233,17 @@ double HybridSsContext::update(double dtMilliseconds) {
   if (stale_ || stackMoves || frame_ == nullptr || drawFrame != builtFrame_) {
     ++generation_;
     refreshFrame();
-  } else if (hasSlots()) {
+  } else if (slotDt != 0.0f && hasSlots()) {
     // Same pose, but an effect or instance part steps below on a clock of its
     // own, so the picture still moves.
     ++generation_;
   }
-  // The steps below are the ones a track call left pending.
-  slotsStale_ = false;
   // Read *after* the update: `just_looped` is cleared at the top of each one, so
   // what it reports here is this tick's loop **edge**, which is what re-arms a
   // synced effect. Read before, it would be the previous tick's.
   const bool looped = ss_runtime_just_looped(ctx_);
-  stepEffects(static_cast<float>(dtMilliseconds), looped);
-  instances_.step(ctx_, frameNo_, static_cast<float>(dtMilliseconds), looped);
+  // Stepped even when `slotDt` is 0: a synced child still follows the frame.
+  stepSlots(slotDt, looped);
   return static_cast<double>(frameNo_);
 }
 
@@ -258,12 +257,11 @@ void HybridSsContext::resync() {
   // and lands on the new pose, while an independent one ignores the parent
   // frame and a zero delta leaves its own clock exactly where it was — which is
   // what "independent" means. Not a loop edge, whatever the playhead did.
-  stepEffects(0.0f, false);
-  instances_.step(ctx_, frameNo_, 0.0f, false);
+  stepSlots(0.0f, false);
 }
 
 bool HybridSsContext::advances() const {
-  return ::ssplayer::SsAdvances(ctx_, hasSlots());
+  return ::ssplayer::SsAdvances(ctx_);
 }
 
 bool HybridSsContext::hasSlots() const {
@@ -279,15 +277,13 @@ void HybridSsContext::refreshIfStale() {
   // Unbumped, `frameDrawn` would stay true and the view keep the old picture.
   ++generation_;
   refreshFrame();
-  // A track call can move track 0's playhead with no time passing, which is a
-  // seek, and the slots follow it the way `resync()` has them follow one. Left
-  // to the next `update()`, a held player — which gets none — would draw its own
-  // parts at the new frame and its children and effects at the old one.
-  if (slotsStale_) {
-    slotsStale_ = false;
-    stepEffects(0.0f, false);
-    instances_.step(ctx_, frameNo_, 0.0f, false);
-  }
+  // The slots follow the rebuilt frame with no time passing, the way `resync()`
+  // has them follow a seek. Left to the next `update()`, a held player — which
+  // gets none — would draw its children and effects as they last stood: at the
+  // old frame after a track call that moved the playhead, and not at all for an
+  // effect an override has just shown again, since a hidden one builds no
+  // particles.
+  stepSlots(0.0f, false);
 }
 
 bool HybridSsContext::getFrameDrawn() {
@@ -304,6 +300,11 @@ void HybridSsContext::stepEffects(float dtMilliseconds, bool looped) {
   // nothing would draw.
   effects_.step(ctx_, frame_, frameNo_, dtMilliseconds / 1000.0f,
                 fps > 0 ? static_cast<float>(fps) : 60.0f, looped);
+}
+
+void HybridSsContext::stepSlots(float dtMilliseconds, bool looped) {
+  stepEffects(dtMilliseconds, looped);
+  instances_.step(ctx_, frameNo_, dtMilliseconds, looped);
 }
 
 // --- transport -------------------------------------------------------------
@@ -434,9 +435,12 @@ void HybridSsContext::setSubFrame(bool enabled) {
       static_cast<HybridSsContext*>(state.child)->setSubFrame(enabled);
     }
   }
-  // What is already on screen was resolved under the old setting.
+  // What is already on screen was resolved under the old setting. The effects
+  // with it: the other display frame can show one the last step left unbuilt,
+  // and a held player has no `update()` coming to build it.
   ++generation_;
   refreshFrame();
+  stepEffects(0.0f, false);
 }
 
 bool HybridSsContext::setSection(double startFrame, double endFrame) {
@@ -942,7 +946,6 @@ void HybridSsContext::tracksChanged() {
   // not advance shows the new pose and one that does costs nothing extra. The
   // slots with it, onto the playhead just read.
   stale_ = true;
-  slotsStale_ = true;
 }
 
 double HybridSsContext::getTrackCount() {
@@ -1416,8 +1419,7 @@ void HybridSsContext::instanceStepSlots(float childFrame, float dtMilliseconds,
   frameNo_ = childFrame;
   ++generation_;
   refreshFrame();
-  stepEffects(dtMilliseconds, childLooped);
-  instances_.step(ctx_, frameNo_, dtMilliseconds, childLooped);
+  stepSlots(dtMilliseconds, childLooped);
 }
 
 size_t HybridSsContext::drawInstance(void* canvas, uint32_t partIndex, float alphaScale,

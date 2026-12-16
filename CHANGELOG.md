@@ -14,8 +14,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   access to github.com set `REACT_NATIVE_SPRITESTUDIO_BINARIES_URL` to a mirror.
 - **The FlatBuffers headers the package ships are 26.12.11, up from 25.12.19.** How a `.ssab` is
   read and drawn does not change.
+- **Instance and effect parts with independent playback move only while the player is playing.**
+  They used to keep running through a `pause()` (and so `playing={false}`), and after the
+  animation finished while another track or a fade was still moving. Now they hold with the player
+  and carry on with `resume()`, as SpriteStudio's preview does. A paused player with such parts no
+  longer ticks or redraws.
 
 ### Fixed
+- **An effect part shown again on a stopped player draws its particles at once.** Clearing the
+  override that hid it left it empty until the player next played or was seeked.
 - **The Android build raises no Gradle deprecation warnings from this package.** `android/build.gradle`
   set `namespace`, `prefab` and `buildConfig` with the space syntax, which Gradle 9 deprecates and
   Gradle 10 removes.

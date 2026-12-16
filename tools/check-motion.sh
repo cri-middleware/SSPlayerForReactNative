@@ -1,7 +1,8 @@
 #!/bin/bash
 #
-# Guards when a root player keeps ticking: `cpp/SsTick.hpp`'s rule, run against
-# the host Brain on a stack laid case by case. See tools/ssmotion_check.cpp for
+# Guards when a root player keeps ticking and when its effect and instance slots
+# get a tick's time: `cpp/SsTick.hpp`'s rules, run against the host Brain on a
+# stack laid case by case. See tools/ssmotion_check.cpp for
 # what a regression looks like either way.
 #
 # Host-only, and needs neither flatc nor Skia: it builds against the committed

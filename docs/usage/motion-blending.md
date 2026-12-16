@@ -255,6 +255,7 @@ once per call and target, so a state machine repeating it every frame writes one
 
 * **Instance and effect children are not layered.** A part that plays another animation runs its
   own playback, driven from the frame the root composes. Which key drives such a child across a
-  crossfade on track 0 is outside motion blending too.
+  crossfade on track 0 is outside motion blending too. One with independent playback moves only
+  while track 0 plays: it stops when track 0 finishes, even if an overlay keeps moving the pose.
 * A track's **alpha** is its strength. Where several animations share one track, a source's
   *weight* only sets proportions among them — it is not a second volume control.
