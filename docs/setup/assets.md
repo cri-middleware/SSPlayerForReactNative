@@ -76,7 +76,7 @@ below as-is.
 |---|---|---|
 | `ssconverter-web` | converting a few projects by hand, nothing installed | open <a href="https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/" target="_blank" rel="noreferrer">the hosted converter</a> (it downloads a ZIP — unzip it) |
 | SSConverter GUI | a desktop GUI (macOS, Windows), used repeatedly | a binary from [its Releases](https://github.com/cri-middleware/SSConverterGUI/releases) |
-| `ssconverter-cli` | CI, batch, reproducibility | a binary from the [SpriteStudio-SDK Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases) |
+| `ssconverter-cli` | CI, batch, reproducibility | a binary from the [table in its README](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.md#prebuilt-binaries-recommended) |
 
 ::: info Dropping a folder onto `ssconverter-web` needs a Chromium browser
 It reads a dropped folder through the **File System Access API**, which Chrome and
