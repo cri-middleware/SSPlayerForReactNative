@@ -576,6 +576,77 @@ describe('advance', () => {
     player.advance(16)
     expect(advances()).toBe(2)
   })
+
+  // Held right after `play()`, a player shows its start frame and waits there
+  // without a sound or a signal: the Brain reports that frame on the first
+  // update after `resume()`, and this layer runs none while held. Reading the
+  // lists while held would hand a handler the last update's events, or the
+  // start frame's before playback moves.
+  describe.each([
+    ['onUserData', 'getUserDataEvents'],
+    ['onAudio', 'getAudioEvents'],
+    ['onSignal', 'getSignalEvents'],
+  ] as const)('%s on a player held right after play()', (handler, read) => {
+    async function heldStart(): Promise<{
+      player: SpriteStudioPlayer
+      internal: SsInternalPlayer
+      heard: ReturnType<typeof vi.fn>
+    }> {
+      const player = await loaded({ animation: 'Walk' })
+      const internal = SsInternalPlayer.last()
+      internal.parts = ['hat']
+      const heard = vi.fn()
+      player[handler] = heard
+      player.play()
+      // What the Brain holds for the start frame.
+      internal.passedEventCount = 1
+      internal.userDataEvents = [{ partIndex: 1 } as SsUserDataEvent]
+      internal.audioEvents = [{ partIndex: 1 } as SsAudioEvent]
+      internal.signalEvents = [{ partIndex: 1 } as SsSignalEvent]
+      return { player, internal, heard }
+    }
+
+    // A part override or a track call rebuilds the frame without an update, and
+    // a hold that gave way to them would fire the waiting start.
+    function meddle(player: SpriteStudioPlayer): void {
+      player.setPartOverrides({ hat: { hide: true } })
+      expect(player.setTrackAnimation(1, 'Idle')).toBe(true)
+      expect(player.setTrackFrame(0, 0)).toBe(true)
+      player.advance(16)
+    }
+
+    it('fires nothing while paused, and the start once after resume()', async () => {
+      const { player, internal, heard } = await heldStart()
+
+      player.pause()
+      player.advance(16)
+      meddle(player)
+      expect(heard).not.toHaveBeenCalled()
+      expect(internal.names()).not.toContain(read)
+
+      player.resume()
+      player.advance(16)
+      expect(heard.mock.calls).toEqual([[{ partIndex: 1 }]])
+
+      // The next update reports nothing new.
+      internal.passedEventCount = 0
+      player.advance(16)
+      expect(heard).toHaveBeenCalledTimes(1)
+    })
+
+    it('fires nothing after stop()', async () => {
+      const { player, internal, heard } = await heldStart()
+
+      player.stop()
+      player.advance(16)
+      meddle(player)
+      player.resume()
+      player.advance(16)
+
+      expect(heard).not.toHaveBeenCalled()
+      expect(internal.names()).not.toContain(read)
+    })
+  })
 })
 
 describe('needsDraw', () => {

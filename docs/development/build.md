@@ -119,7 +119,7 @@ crossfade starts, and lists the last events with the source that fired them.
 | FlatBuffers accessors current + read path sound (needs `flatc`) | `pnpm run check-framedata` |
 | Mask drawing, and a mask crossing into an instance child (macOS) | `pnpm run check-mask` |
 | Instance and effect slots keep stepping while out of the draw plan, and a hidden effect builds no particles | `pnpm run check-hidden` |
-| A player keeps ticking while its track stack moves the pose, and only then; its independent effects and instances run only while track 0 plays | `pnpm run check-motion` |
+| A player keeps ticking while its track stack moves the pose, and only then; its independent effects and instances run only while track 0 plays; held right after `play()` it fires no event until it resumes, and moved while held its synced instance children land with it | `pnpm run check-motion` |
 | `ss-*` shaders compile, and their arithmetic (macOS) | `pnpm run check-shader` |
 | The Nitro glue compiles for iOS (macOS, Xcode) and Android (the NDK) | `pnpm run check-glue` |
 | Web stub barrel imports clean and throws (any OS, no Brain) | `pnpm run check-web-barrel` |
