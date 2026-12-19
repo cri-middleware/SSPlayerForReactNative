@@ -30,7 +30,7 @@
     "react-native-builder-bob": "^0.44.1",
     "react-native-spritestudio": "workspace:*",
     "react-test-renderer": "19.3.0",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "homepage": "https://cri-middleware.github.io/SSPlayerForReactNative/usage/ui",

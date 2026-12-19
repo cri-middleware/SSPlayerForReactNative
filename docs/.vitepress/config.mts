@@ -108,26 +108,11 @@ export default withMermaid({
     ['meta', { property: 'og:site_name', content: 'SpriteStudio Player for React Native' }],
   ],
 
-  // mermaid 12 defaults to the ELK layout and the redux-color theme, which draws
-  // the diagram on setup/assets as a thin strip too small to read, and wraps
-  // flowchart labels at 120px, which splits ネイティブビルド mid-word.
-  mermaid: { layout: 'dagre', theme: 'default', flowchart: { wrappingWidth: 200 } },
+  // mermaid wraps flowchart labels at 120px and breaks Japanese between any two
+  // characters, which splits パックのディレクトリ and セットアップポーズ mid-word.
+  mermaid: { flowchart: { wrappingWidth: 200 } },
 
-  // mermaid imports CommonJS packages (dayjs among them), and nothing pre-bundles it:
-  // the plugin imports it from inside node_modules, where Vite's scan does not look.
-  // Left out, the dev server hands the browser the raw CJS file and the import of
-  // its default export throws at module scope — the whole site renders blank, not
-  // just the diagrams. `vitepress build` is unaffected, since Rolldown handles CJS:
-  // this is one of the few faults a green build cannot see.
-  //
-  // Name mermaid, not its dependencies: pnpm does not hoist them, so they do not
-  // resolve from docs/. The plugin names them anyway, which is the "Failed to
-  // resolve dependency" the dev server prints at startup.
   vite: {
-    optimizeDeps: {
-      include: ['mermaid'],
-    },
-
     // `llms.txt` and `llms-full.txt` for readers who hand the docs to an AI assistant, plus a
     // Markdown copy of every page beside its HTML. The two aggregates leave out the Japanese
     // pages (the plugin writes one pair for the whole site) and the TypeDoc symbol pages,
