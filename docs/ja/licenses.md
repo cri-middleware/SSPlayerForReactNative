@@ -23,7 +23,7 @@ description: このパッケージが、あなたの公開するアプリの中�
 | ファイル（`node_modules/react-native-spritestudio/` 以下） | 対象 |
 |---|---|
 | `native/LICENSE.md` | SpriteStudio ランタイム本体（BSD-3-Clause） |
-| `native/THIRD-PARTY-LICENSES.ssruntime.md` | その構成元の Rust クレート群 — Apache-2.0 が 20、BSD-3-Clause が 3、MIT が 1、Unicode License v3 が 1 |
+| `native/THIRD-PARTY-LICENSES.ssruntime.md` | その構成元の Rust クレート群 — Apache-2.0 が 19、BSD-3-Clause が 2、MIT が 1、Unicode License v3 が 1 |
 | `third_party/flatbuffers/LICENSE` | FlatBuffers（Apache-2.0）。ヘッダがあなたのバイナリにコンパイルされます |
 
 これらの本文を、アプリが既に持っているライセンス画面や謝辞ファイルに転記してください。その画面を自動生成する仕組みはありません。

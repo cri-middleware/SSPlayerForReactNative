@@ -28,7 +28,7 @@ Three files, all of them inside the installed package:
 | File, under `node_modules/react-native-spritestudio/` | Covers |
 |---|---|
 | `native/LICENSE.md` | the SpriteStudio runtime itself (BSD-3-Clause) |
-| `native/THIRD-PARTY-LICENSES.ssruntime.md` | the Rust crates it is built from — 20 under Apache-2.0, 3 under BSD-3-Clause, 1 under MIT, 1 under the Unicode License v3 |
+| `native/THIRD-PARTY-LICENSES.ssruntime.md` | the Rust crates it is built from — 19 under Apache-2.0, 2 under BSD-3-Clause, 1 under MIT, 1 under the Unicode License v3 |
 | `third_party/flatbuffers/LICENSE` | FlatBuffers (Apache-2.0), whose headers are compiled into your binary |
 
 Copy their text into whatever licenses screen or acknowledgements file your app
