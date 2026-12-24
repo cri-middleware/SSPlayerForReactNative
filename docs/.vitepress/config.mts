@@ -1,4 +1,4 @@
-import type { DefaultTheme } from 'vitepress'
+import type { DefaultTheme, HeadConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import llmstxt, { copyOrDownloadAsMarkdownButtons } from 'vitepress-plugin-llms'
 
@@ -7,6 +7,26 @@ const GITHUB = 'https://github.com/cri-middleware/SSPlayerForReactNative'
 // Only ever the published address. `base` below is a path, not an origin, so it
 // cannot build an absolute og:url, llms.txt or a link that works on GitHub on its own.
 const SITE_URL = 'https://cri-middleware.github.io/SSPlayerForReactNative'
+
+// A page's address on the published site: `index.md` is its directory, and cleanUrls drops `.md`.
+const pageUrl = (relativePath: string) =>
+  `${SITE_URL}/${relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')}`
+
+// The canonical address and the page's two languages, for search engines. The sitemap carries the
+// languages too, but Google does not read it on github.io. The API reference exists in English only,
+// so a page names its translation only where there is one.
+const languageLinks = (relativePath: string, pages: string[]): HeadConfig[] => {
+  const en = relativePath.replace(/^ja\//, '')
+  const ja = `ja/${en}`
+  const canonical: HeadConfig = ['link', { rel: 'canonical', href: pageUrl(relativePath) }]
+  if (!pages.includes(en) || !pages.includes(ja)) return [canonical]
+  return [
+    canonical,
+    ['link', { rel: 'alternate', hreflang: 'en', href: pageUrl(en) }],
+    ['link', { rel: 'alternate', hreflang: 'ja', href: pageUrl(ja) }],
+    ['link', { rel: 'alternate', hreflang: 'x-default', href: pageUrl(en) }],
+  ]
+}
 
 // The sidebar is a difficulty gradient rather than a table of contents. Reading
 // top to bottom, the effort rises: install and copy a snippet, get one animation
@@ -180,14 +200,15 @@ export default withMermaid({
     },
   },
 
-  transformPageData(pageData) {
+  transformPageData(pageData, { siteConfig }) {
     const title = pageData.frontmatter.title ?? pageData.title ?? 'SpriteStudio Player for React Native'
     const description = pageData.frontmatter.description ?? pageData.description ?? ''
     pageData.frontmatter.head ??= []
     pageData.frontmatter.head.push(
+      ...languageLinks(pageData.relativePath, siteConfig.pages),
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
-      ['meta', { property: 'og:url', content: `${SITE_URL}/${pageData.relativePath.replace(/\.md$/, '')}` }],
+      ['meta', { property: 'og:url', content: pageUrl(pageData.relativePath) }],
       ['meta', { property: 'og:locale', content: pageData.relativePath.startsWith('ja/') ? 'ja_JP' : 'en_US' }],
       ['meta', { name: 'twitter:card', content: 'summary' }],
       ['meta', { name: 'twitter:site', content: '@spritestudio' }]
