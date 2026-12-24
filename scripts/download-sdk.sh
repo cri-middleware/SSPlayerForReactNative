@@ -11,6 +11,10 @@
 # The STATIC archive: the iOS podspec vendors the xcframework's `.a` slices and
 # the Android CMake links libssruntime.a into the Nitro module's own .so.
 #
+# The npm tarball carries none of the libraries, only native/VERSION and
+# native/SHA256SUMS written here: an app's first `pod install` and Gradle run
+# fetch this same archive from the same release and check it against them.
+#
 # Usage: scripts/download-sdk.sh [--force]
 #   --force  re-install even when the pinned version is already installed
 set -e
@@ -100,10 +104,10 @@ echo "Checksum OK: ${ASSET}"
 # The release archive is a flat tree shared by every Player: libs/<platform>/
 # for all seven platforms, include/, bindings/, the notices. Extract only what
 # this package links — the iOS and Android slices, the C-API header and the two
-# notices — which is the layout the podspec and the Android CMake read, and the
-# one build-runtime.sh writes. `files` publishes native/libs whole, so a desktop
-# or web library extracted here would ship in the npm tarball. A pattern that
-# matches nothing makes unzip exit non-zero, so a layout change stops here.
+# notices — which is the layout the podspec and the Android CMake read, the one
+# build-runtime.sh writes, and the one an app's build unpacks the libraries into.
+# A pattern that matches nothing makes unzip exit non-zero, so a layout change
+# stops here.
 echo "Extracting SDK..."
 rm -rf "$TARGET_DIR"
 mkdir -p "$TARGET_DIR"
@@ -117,5 +121,8 @@ unzip -q -o "$ZIP_FILE" \
 echo "$TARGET_VERSION" > "$CURRENT_VERSION_FILE"
 # A release asset is a release build by construction; prepack reads this.
 echo "release" > "${TARGET_DIR}/BUILD_MODE"
+# What the podspec and build.gradle check the archive against when they fetch it
+# for an app: the tarball carries this file and not the libraries.
+printf '%s  %s\n' "$EXPECTED" "$ASSET" > "${TARGET_DIR}/SHA256SUMS"
 
 echo "Done."

@@ -549,9 +549,10 @@ describe('advance', () => {
     expect(internal.names()).not.toContain('advance')
   })
 
-  // As in SSPlayerForWeb: a stopped player builds no frame, steps no effect
-  // and fires nothing, so a view of one costs next to nothing.
-  it('holds a stopped player where it is, and advances a paused one', async () => {
+  // A player that is not playing builds no frame, steps no effect and fires
+  // nothing, so a view of one costs next to nothing. A pause is no exception for
+  // independent effects and sub-animations: they stop with the player.
+  it('holds a paused or stopped player where it is', async () => {
     const player = await loaded()
     const internal = SsInternalPlayer.last()
     const advances = (): number => internal.names('advance').length
@@ -563,8 +564,11 @@ describe('advance', () => {
     player.advance(16)
     expect(advances()).toBe(1)
 
-    // A paused player's independent effects and sub-animations keep running.
     player.pause()
+    player.advance(16)
+    expect(advances()).toBe(1)
+
+    player.resume()
     player.advance(16)
     expect(advances()).toBe(2)
 
@@ -573,19 +577,75 @@ describe('advance', () => {
     expect(advances()).toBe(2)
   })
 
-  // A pause moves only the parts that keep their own clock, and only effect
-  // and instance parts can — so `playing={false}` on a pack with neither holds
-  // like a stop.
-  it('holds a paused player that has no effect or instance part', async () => {
-    const player = await loaded()
-    const internal = SsInternalPlayer.last()
-    internal.hasOwnClocks = false
-    player.play()
-    player.pause()
+  // Held right after `play()`, a player shows its start frame and waits there
+  // without a sound or a signal: the Brain reports that frame on the first
+  // update after `resume()`, and this layer runs none while held. Reading the
+  // lists while held would hand a handler the last update's events, or the
+  // start frame's before playback moves.
+  describe.each([
+    ['onUserData', 'getUserDataEvents'],
+    ['onAudio', 'getAudioEvents'],
+    ['onSignal', 'getSignalEvents'],
+  ] as const)('%s on a player held right after play()', (handler, read) => {
+    async function heldStart(): Promise<{
+      player: SpriteStudioPlayer
+      internal: SsInternalPlayer
+      heard: ReturnType<typeof vi.fn>
+    }> {
+      const player = await loaded({ animation: 'Walk' })
+      const internal = SsInternalPlayer.last()
+      internal.parts = ['hat']
+      const heard = vi.fn()
+      player[handler] = heard
+      player.play()
+      // What the Brain holds for the start frame.
+      internal.passedEventCount = 1
+      internal.userDataEvents = [{ partIndex: 1 } as SsUserDataEvent]
+      internal.audioEvents = [{ partIndex: 1 } as SsAudioEvent]
+      internal.signalEvents = [{ partIndex: 1 } as SsSignalEvent]
+      return { player, internal, heard }
+    }
 
-    player.advance(16)
+    // A part override or a track call rebuilds the frame without an update, and
+    // a hold that gave way to them would fire the waiting start.
+    function meddle(player: SpriteStudioPlayer): void {
+      player.setPartOverrides({ hat: { hide: true } })
+      expect(player.setTrackAnimation(1, 'Idle')).toBe(true)
+      expect(player.setTrackFrame(0, 0)).toBe(true)
+      player.advance(16)
+    }
 
-    expect(internal.names()).not.toContain('advance')
+    it('fires nothing while paused, and the start once after resume()', async () => {
+      const { player, internal, heard } = await heldStart()
+
+      player.pause()
+      player.advance(16)
+      meddle(player)
+      expect(heard).not.toHaveBeenCalled()
+      expect(internal.names()).not.toContain(read)
+
+      player.resume()
+      player.advance(16)
+      expect(heard.mock.calls).toEqual([[{ partIndex: 1 }]])
+
+      // The next update reports nothing new.
+      internal.passedEventCount = 0
+      player.advance(16)
+      expect(heard).toHaveBeenCalledTimes(1)
+    })
+
+    it('fires nothing after stop()', async () => {
+      const { player, internal, heard } = await heldStart()
+
+      player.stop()
+      player.advance(16)
+      meddle(player)
+      player.resume()
+      player.advance(16)
+
+      expect(heard).not.toHaveBeenCalled()
+      expect(internal.names()).not.toContain(read)
+    })
   })
 })
 

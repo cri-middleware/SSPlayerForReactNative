@@ -34,7 +34,7 @@ npx expo install react-native-spritestudio react-native-skia react-native-nitro-
 
 残りの 4 つは、パッケージと一緒に入れるものです — 描画バックエンド、JSI バインディング、Reanimated、そして Reanimated 自身が peer として必要とする worklets パッケージ。`npm install` ではなく `expo install` を使うのは、Reanimated と worklets について Expo が確認したバージョンを選んでくれるためです。
 
-公開される tarball は**ネイティブコアを同梱している**ので、追加で取得するものも、インストールが必要な Rust ツールチェーンもありません。npm から入れてください。ネイティブコアとビルド済みの JavaScript は公開パッケージに入っていて、git リポジトリにはありません。
+ネイティブコアは **npm のパッケージには入っていません**。最初のネイティブビルド（iOS は `pod install`、Android は Gradle のビルド）が、このバージョンのパッケージが固定している [SpriteStudio-SDK のリリース](https://github.com/cri-middleware/SpriteStudio-SDK/releases)からダウンロードし、パッケージが持つチェックサムと照合して、以後のビルドのために保存します。インストールが必要な Rust ツールチェーンはありません。npm から入れてください。ビルド済みの JavaScript とその固定の情報は公開パッケージに入っていて、git リポジトリにはありません。
 
 ## 3. ビルドの準備をする
 
@@ -69,6 +69,14 @@ npx expo install expo-build-properties
 
 **`react-native-worklets` が入っていない。** Reanimated 4 が依存ではなく*自身の* peer
 として宣言しているため、インストールするのはアプリ側の役目です。手順 2 のコマンドには既に含まれています。
+
+:::
+
+::: details 最初のビルドでネイティブコアをダウンロードできない
+
+最初の `pod install` と最初の Gradle のビルドは、`github.com/cri-middleware/SpriteStudio-SDK/releases` から `spritestudio-sdk-static-libs.zip` をダウンロードします。経由するのは、ビルドがすでに使っているプロキシです。`pod install` は `https_proxy`、Gradle は `gradle.properties` の `systemProp.https.proxyHost` を使います。
+
+github.com に届かない環境では、アーカイブをミラーかローカルのディレクトリに `<バージョン>/spritestudio-sdk-static-libs.zip` として置き、両方のビルドで `REACT_NATIVE_SPRITESTUDIO_BINARIES_URL` にその場所（`https://…` か `file:///…`）を設定します。バージョンは `node_modules/react-native-spritestudio/native/VERSION` にあります。チェックサムの照合は変わらないので、ミラーが渡せるのは同じアーカイブだけです。
 
 :::
 

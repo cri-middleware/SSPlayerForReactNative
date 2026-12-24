@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.0.0] - 2026-12-24
+
+### Changed
+- **The native core is no longer in the npm package**, which shrinks from about 12 MB to under
+  1 MB. The first `pod install` and the first Gradle build download it from the SpriteStudio-SDK
+  release the package pins and check it against the checksum the package carries. Builds without
+  access to github.com set `REACT_NATIVE_SPRITESTUDIO_BINARIES_URL` to a mirror.
+- **The FlatBuffers headers the package ships are 26.12.11, up from 25.12.19.** How a `.ssab` is
+  read and drawn does not change.
+- **Instance and effect parts with independent playback move only while the player is playing.**
+  They used to keep running through a `pause()` (and so `playing={false}`), and after the
+  animation finished while another track or a fade was still moving. Now they hold with the player
+  and carry on with `resume()`, as SpriteStudio's preview does. A paused player with such parts no
+  longer ticks or redraws.
+
+### Fixed
+- **An effect part shown again on a stopped player draws its particles at once.** Clearing the
+  override that hid it left it empty until the player next played or was seeked.
+- **A color or cell override with `overwriteOnNextKeyframe` holds from the start frame.** Set before
+  `play()`, or after it and before the first tick, it was handed back to the animation at once on a
+  part that has a key on that frame. It now lasts until the next key.
+- **An effect part keeps going through a crossfade that changes only its independent playback.** When
+  both animations key the same effect on the same frame, it carries on from where it is instead of
+  starting over.
+- **The Android build raises no Gradle deprecation warnings from this package.** `android/build.gradle`
+  set `namespace`, `prefab` and `buildConfig` with the space syntax, which Gradle 9 deprecates and
+  Gradle 10 removes.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 ### Fixed

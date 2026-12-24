@@ -11,7 +11,7 @@
     "api": "typedoc"
   },
   "devDependencies": {
-    "mermaid": "^12.4.0",
+    "mermaid": "^13.0.0",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
     "typedoc-vitepress-theme": "^1.1.4",

@@ -103,7 +103,7 @@ Android slice alone.
 | FlatBuffers accessors current + read path sound | `pnpm run check-framedata` (needs `flatc`) |
 | Mask drawing, and a mask crossing into an instance child | `pnpm run check-mask` (macOS). The instance half **reports itself skipped** without the optional `MaskInstance` sample |
 | Instance and effect slots keep stepping while out of the draw plan, and a hidden effect builds no particles | `pnpm run check-hidden` |
-| A player keeps ticking while its track stack moves the pose, and only then | `pnpm run check-motion` |
+| A player keeps ticking while its track stack moves the pose, and only then; its independent effects and instances run only while track 0 plays; held right after `play()` it fires no event until it resumes, and moved while held its synced instance children land with it | `pnpm run check-motion` |
 | `ss-*` shaders compile, and their arithmetic | `pnpm run check-shader` (macOS) |
 | The Nitro glue compiles: `HybridSs*.cpp`, `SsAssets.cpp`, `SsRNSkiaInterop.cpp`, `SsPlayerJni.cpp`, `nitrogen/generated/` | `pnpm run check-glue` — a syntax check for iOS (macOS, Xcode) and Android (the NDK). Each half **reports itself skipped** without its toolchain, and the JNI units without the fbjni headers a Gradle build unpacks |
 | The web stub barrel imports clean, matches `index.ts` and throws | `pnpm run check-web-barrel` (any OS, no Brain) |

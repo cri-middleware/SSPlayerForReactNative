@@ -67,7 +67,7 @@ graph LR
 |---|---|---|
 | `ssconverter-web` | 数個を手作業で変換。インストール不要 | <a href="https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/" target="_blank" rel="noreferrer">ホスト版のコンバータ</a>を開く（ZIP でダウンロードされるので展開します） |
 | SSConverter GUI | デスクトップ GUI（macOS・Windows）で繰り返し変換 | [Releases](https://github.com/cri-middleware/SSConverterGUI/releases) のバイナリ |
-| `ssconverter-cli` | CI、バッチ、再現性 | [SpriteStudio-SDK の Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases) のバイナリ |
+| `ssconverter-cli` | CI、バッチ、再現性 | [CLI の README の表](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.ja.md#ビルド済みバイナリ推奨)にあるバイナリ |
 
 ::: info `ssconverter-web` へのフォルダのドロップには Chromium 系ブラウザが必要です
 ドロップされたフォルダは **File System Access API** で読むため、ドロップは Chrome や Edge で動作します。Firefox と Safari では **Browse...** でフォルダを選択してください。パックは出口だけでなく、入口でもディレクトリです。

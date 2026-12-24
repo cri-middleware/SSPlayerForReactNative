@@ -69,7 +69,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
@@ -152,17 +152,24 @@ jobs:
             }
             exit $bad'
 
-      - name: The published tarball would not carry build output
+      - name: The published tarball would not carry build output or the Brain's libraries
         # `files` takes a directory *recursively*, so a build-output directory under
-        # android/ would ship whole. `prepack` guards the rest, but
-        # it needs the Brain and so cannot run here.
+        # android/ would ship whole, and native/ whole would put back the libraries
+        # the podspec and build.gradle fetch from the pinned release. `prepack`
+        # guards the rest, but it needs the Brain and so cannot run here.
         run: |
           node -e '
             const { files } = require("./packages/react-native-spritestudio/package.json")
+            let bad = 0
             if (files.includes("android")) {
               console.error("::error::files lists \"android\" whole — list CMakeLists.txt, build.gradle and src instead")
-              process.exit(1)
+              bad = 1
             }
+            if (files.some((f) => f === "native" || f === "native/libs" || f.startsWith("native/libs/"))) {
+              console.error("::error::files lists native/libs — the podspec and build.gradle fetch it from the pinned release")
+              bad = 1
+            }
+            process.exit(bad)
           '
 
   # The host checks that run on Linux, on a Brain built for the runner from the
@@ -184,13 +191,13 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
 
       - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           # Pinned by SHA, so the channel must be named explicitly here.
           toolchain: stable
@@ -270,7 +277,7 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
@@ -297,13 +304,13 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
 
       - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           # Pinned by SHA, so the channel must be named explicitly here.
           toolchain: stable
@@ -377,13 +384,13 @@ jobs:
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
 
       - name: Setup Rust toolchain
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
         with:
           toolchain: stable
           targets: aarch64-apple-ios, aarch64-apple-ios-sim, x86_64-apple-ios

@@ -49,7 +49,7 @@ under [Requirements](#-requirements).
    `expo-build-properties` is for Android, whose `minSdkVersion` has to be 26: step 2 sets it.
 2. **Convert** your `.sspj` with [ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/)
    in the browser, the desktop [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI),
-   or the `ssconverter-cli` from the [SpriteStudio-SDK Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases). Each gives you a folder named after the project (ssconverter-web
+   or the [`ssconverter-cli`](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.md#prebuilt-binaries-recommended). Each gives you a folder named after the project (ssconverter-web
    inside a ZIP), with the `.ssab` and its textures inside. Put that folder in `assets/ss/`. In `app.json`, point the config
    plugin at `assets/ss` and set Android's `minSdkVersion`:
 

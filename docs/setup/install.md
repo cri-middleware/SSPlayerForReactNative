@@ -44,10 +44,12 @@ The other four are what the package needs alongside it — the drawing backend, 
 Reanimated, and the worklets package that Reanimated itself requires as a peer. `expo install` is used
 in place of `npm install` because it picks the versions Expo has tested for Reanimated and worklets.
 
-The published tarball **carries the native core with it**, so there is nothing
-further to fetch and no Rust toolchain to install. Install from npm: the native
-core and the built JavaScript are in the published package, not in the git
-repository.
+The native core is **not in the npm package**. The first native build — `pod install` on iOS, the
+Gradle build on Android — downloads it from the
+[SpriteStudio-SDK release](https://github.com/cri-middleware/SpriteStudio-SDK/releases) this version
+of the package pins, checks it against the checksum the package carries, and keeps it for later
+builds. There is no Rust toolchain to install. Install from npm: the built JavaScript and that pin
+are in the published package, not in the git repository.
 
 ## 3. Get ready to build
 
@@ -90,6 +92,21 @@ at the root.
 **`react-native-worklets` is missing.** Reanimated 4 declares it as a peer of
 *its* own rather than depending on it, so your app has to install it. The
 command in step 2 already does.
+
+:::
+
+::: details The first build cannot download the native core
+
+The first `pod install` and the first Gradle build download `spritestudio-sdk-static-libs.zip` from
+`github.com/cri-middleware/SpriteStudio-SDK/releases`. They go through the proxy the build already
+uses: `https_proxy` for `pod install`, `systemProp.https.proxyHost` in `gradle.properties` for
+Gradle.
+
+Where github.com cannot be reached, put the archive on a mirror or in a local directory as
+`<version>/spritestudio-sdk-static-libs.zip`, and set `REACT_NATIVE_SPRITESTUDIO_BINARIES_URL` to
+that location (`https://…` or `file:///…`) for both builds. The version is in
+`node_modules/react-native-spritestudio/native/VERSION`. The checksum is still checked, so a mirror
+can only serve the same archive.
 
 :::
 

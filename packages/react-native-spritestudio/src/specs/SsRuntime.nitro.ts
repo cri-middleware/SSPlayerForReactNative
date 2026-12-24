@@ -369,17 +369,17 @@ export interface SsContext
    * moves the pose, a call that moves the playhead, a new animation, a
    * sub-frame switch, an override, or a track call. An `update()` that lands on
    * the pose already drawn leaves it true — a frame that lasts several ticks,
-   * or a pause, unless an effect or instance part moves on its own clock. A
-   * view that finds it true, with the same texture table and transform as last
+   * or a pause — unless an effect or instance part moves on its own clock,
+   * which it does only while track 0 plays. A view that finds it true, with the same texture table and transform as last
    * time, can keep the picture it has.
    */
   readonly frameDrawn: boolean
 
   /**
-   * Whether `update()` can change the frame. False for a stopped player, and
-   * for a paused one with no effect or instance part: a pause moves only the
-   * parts that keep their own clock, and only those two kinds can. Layer 3
-   * sends a player that does not advance no `update()`.
+   * Whether `update()` can change the frame. False for a stopped or paused
+   * player, effect and instance parts with independent playback included: they
+   * move only while track 0 plays. Layer 3 sends a player that does not advance
+   * no `update()`.
    *
    * **Not** `isPlaying`, which goes false when track 0 finishes: the Brain's
    * clock runs on from `play()` until `stop()` or a setup, and the rest of the

@@ -7,7 +7,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(PACKAGE_ROOT "${CMAKE_SOURCE_DIR}/..")
 set(NATIVE_DIR "${PACKAGE_ROOT}/native")
 
-# The Brain is never committed — download-sdk or build-runtime places it — so
+# The Brain is never committed — download-sdk or build-runtime places it in a
+# checkout, and build.gradle fetches it from the pinned release for an app — so
 # fail here with the fix rather than with an unresolved-symbol wall at link time.
 set(SSRUNTIME_LIB "${NATIVE_DIR}/libs/android/${ANDROID_ABI}/libssruntime.a")
 if(NOT EXISTS "${SSRUNTIME_LIB}")

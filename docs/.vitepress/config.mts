@@ -1,4 +1,4 @@
-import type { DefaultTheme } from 'vitepress'
+import type { DefaultTheme, HeadConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import llmstxt, { copyOrDownloadAsMarkdownButtons } from 'vitepress-plugin-llms'
 
@@ -7,6 +7,26 @@ const GITHUB = 'https://github.com/cri-middleware/SSPlayerForReactNative'
 // Only ever the published address. `base` below is a path, not an origin, so it
 // cannot build an absolute og:url, llms.txt or a link that works on GitHub on its own.
 const SITE_URL = 'https://cri-middleware.github.io/SSPlayerForReactNative'
+
+// A page's address on the published site: `index.md` is its directory, and cleanUrls drops `.md`.
+const pageUrl = (relativePath: string) =>
+  `${SITE_URL}/${relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')}`
+
+// The canonical address and the page's two languages, for search engines. The sitemap carries the
+// languages too, but Google does not read it on github.io. The API reference exists in English only,
+// so a page names its translation only where there is one.
+const languageLinks = (relativePath: string, pages: string[]): HeadConfig[] => {
+  const en = relativePath.replace(/^ja\//, '')
+  const ja = `ja/${en}`
+  const canonical: HeadConfig = ['link', { rel: 'canonical', href: pageUrl(relativePath) }]
+  if (!pages.includes(en) || !pages.includes(ja)) return [canonical]
+  return [
+    canonical,
+    ['link', { rel: 'alternate', hreflang: 'en', href: pageUrl(en) }],
+    ['link', { rel: 'alternate', hreflang: 'ja', href: pageUrl(ja) }],
+    ['link', { rel: 'alternate', hreflang: 'x-default', href: pageUrl(en) }],
+  ]
+}
 
 // The sidebar is a difficulty gradient rather than a table of contents. Reading
 // top to bottom, the effort rises: install and copy a snippet, get one animation
@@ -108,26 +128,11 @@ export default withMermaid({
     ['meta', { property: 'og:site_name', content: 'SpriteStudio Player for React Native' }],
   ],
 
-  // mermaid 12 defaults to the ELK layout and the redux-color theme, which draws
-  // the diagram on setup/assets as a thin strip too small to read, and wraps
-  // flowchart labels at 120px, which splits ネイティブビルド mid-word.
-  mermaid: { layout: 'dagre', theme: 'default', flowchart: { wrappingWidth: 200 } },
+  // mermaid wraps flowchart labels at 120px and breaks Japanese between any two
+  // characters, which splits パックのディレクトリ and セットアップポーズ mid-word.
+  mermaid: { flowchart: { wrappingWidth: 200 } },
 
-  // mermaid imports CommonJS packages (dayjs among them), and nothing pre-bundles it:
-  // the plugin imports it from inside node_modules, where Vite's scan does not look.
-  // Left out, the dev server hands the browser the raw CJS file and the import of
-  // its default export throws at module scope — the whole site renders blank, not
-  // just the diagrams. `vitepress build` is unaffected, since Rolldown handles CJS:
-  // this is one of the few faults a green build cannot see.
-  //
-  // Name mermaid, not its dependencies: pnpm does not hoist them, so they do not
-  // resolve from docs/. The plugin names them anyway, which is the "Failed to
-  // resolve dependency" the dev server prints at startup.
   vite: {
-    optimizeDeps: {
-      include: ['mermaid'],
-    },
-
     // `llms.txt` and `llms-full.txt` for readers who hand the docs to an AI assistant, plus a
     // Markdown copy of every page beside its HTML. The two aggregates leave out the Japanese
     // pages (the plugin writes one pair for the whole site) and the TypeDoc symbol pages,
@@ -195,14 +200,15 @@ export default withMermaid({
     },
   },
 
-  transformPageData(pageData) {
+  transformPageData(pageData, { siteConfig }) {
     const title = pageData.frontmatter.title ?? pageData.title ?? 'SpriteStudio Player for React Native'
     const description = pageData.frontmatter.description ?? pageData.description ?? ''
     pageData.frontmatter.head ??= []
     pageData.frontmatter.head.push(
+      ...languageLinks(pageData.relativePath, siteConfig.pages),
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
-      ['meta', { property: 'og:url', content: `${SITE_URL}/${pageData.relativePath.replace(/\.md$/, '')}` }],
+      ['meta', { property: 'og:url', content: pageUrl(pageData.relativePath) }],
       ['meta', { property: 'og:locale', content: pageData.relativePath.startsWith('ja/') ? 'ja_JP' : 'en_US' }],
       ['meta', { name: 'twitter:card', content: 'summary' }],
       ['meta', { name: 'twitter:site', content: '@spritestudio' }]

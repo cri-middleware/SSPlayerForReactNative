@@ -5,13 +5,12 @@ packages:
 
 # vitepress-plugin-mermaid 2.0.17 is the latest, and its peer ranges stop at
 # mermaid 11 and vitepress 1. The three calls it makes into mermaid (initialize,
-# render, registerExternalDiagrams) are the same in 12, and from vitepress it
+# render, registerExternalDiagrams) are the same in 13, and from vitepress it
 # takes only useData and the markdown.config hook, both unchanged in 2. Drop
 # each entry once its range widens.
-peerDependencyRules:
-  allowedVersions:
-    "vitepress-plugin-mermaid>mermaid": "12"
-    "vitepress-plugin-mermaid>vitepress": "^2.0.0-alpha.21"
+overrides:
+  "vitepress-plugin-mermaid>mermaid:peer": "^13.0.0"
+  "vitepress-plugin-mermaid>vitepress:peer": "^2.0.0-alpha.21"
 
 # pnpm adds an entry when a version is inside its minimum release age. Nothing
 # else needs it: drop each entry once its version has aged out.
@@ -76,3 +75,4 @@ minimumReleaseAgeExclude:
   - nitro-core@0.37.2
   - nitrogen@0.37.2
   - react-native-nitro-modules@0.37.2
+  - "@types/react@19.3.4"

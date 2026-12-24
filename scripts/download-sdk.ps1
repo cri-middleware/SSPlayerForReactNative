@@ -12,6 +12,10 @@ param (
 # produce the Android slice — so this is the only way to get a complete native/
 # there.
 #
+# The npm tarball carries none of the libraries, only native/VERSION and
+# native/SHA256SUMS written here: an app's first `pod install` and Gradle run
+# fetch this same archive from the same release and check it against them.
+#
 # Usage: scripts/download-sdk.ps1 [--force]
 #   --force  re-install even when the pinned version is already installed
 
@@ -102,10 +106,10 @@ Write-Host "Checksum OK: $asset"
 # The release archive is a flat tree shared by every Player: libs/<platform>/
 # for all seven platforms, include/, bindings/, the notices. Install only what
 # this package links — the iOS and Android slices, the C-API header and the two
-# notices — which is the layout the podspec and the Android CMake read, and the
-# one build-runtime.ps1 writes. `files` publishes native/libs whole, so a desktop
-# or web library copied here would ship in the npm tarball. A path missing from
-# the archive stops the install, so a layout change surfaces here.
+# notices — which is the layout the podspec and the Android CMake read, the one
+# build-runtime.ps1 writes, and the one an app's build unpacks the libraries
+# into. A path missing from the archive stops the install, so a layout change
+# surfaces here.
 Write-Host "Extracting SDK..."
 $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
 New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
@@ -141,5 +145,9 @@ try {
 Set-Content -Path $currentVersionFile -Value $targetVersion
 # A release asset is a release build by construction; prepack reads this.
 Set-Content -Path (Join-Path $targetDir "BUILD_MODE") -Value "release"
+# What the podspec and build.gradle check the archive against when they fetch it
+# for an app: the tarball carries this file and not the libraries. LF, as the
+# release's own SHA256SUMS is.
+[IO.File]::WriteAllText((Join-Path $targetDir "SHA256SUMS"), "$expected  $asset`n")
 
 Write-Host "Done."

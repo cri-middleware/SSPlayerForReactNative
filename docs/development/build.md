@@ -49,7 +49,7 @@ pnpm run build-runtime build=release
 ```
 
 `build-runtime` builds from the `SpriteStudio-SDK/` submodule into the same layout, but writes no
-`VERSION` or `BUILD_MODE` (it removes them), so the two can never be confused. It needs Rust with the
+`VERSION`, `BUILD_MODE` or `SHA256SUMS` (it removes them), so the two can never be confused. It needs Rust with the
 targets of the platforms it builds, Xcode for the iOS half, and the NDK and `cargo-ndk` for the Android
 half; `platform=all` is the default, so name one when you have only one toolchain. On Windows it covers the Android slice only — the iOS xcframework
 needs Xcode, so `download-sdk` is the complete answer there.
@@ -68,9 +68,12 @@ A `build=debug` Brain swamps every other cost and flattens the differences a
 benchmark exists to find.
 
 The two installs are also told apart on purpose: `download-sdk` records the
-release's version and build mode beside what it installs, and `build-runtime`
-records neither and clears the build mode. That is what lets `prepack` refuse to
-publish a tarball built against a locally-built or debug Brain.
+release's version, its build mode and the checksum of its archive beside what it
+installs, and `build-runtime` records none of them and removes any that are
+there. That is what lets `prepack` refuse to publish a tarball built against a
+locally-built or debug Brain. The tarball carries those records and not the
+libraries: an app's podspec and `build.gradle` download that version's archive
+and check it against that checksum.
 :::
 
 ## Convert the sample packs
@@ -116,7 +119,7 @@ crossfade starts, and lists the last events with the source that fired them.
 | FlatBuffers accessors current + read path sound (needs `flatc`) | `pnpm run check-framedata` |
 | Mask drawing, and a mask crossing into an instance child (macOS) | `pnpm run check-mask` |
 | Instance and effect slots keep stepping while out of the draw plan, and a hidden effect builds no particles | `pnpm run check-hidden` |
-| A player keeps ticking while its track stack moves the pose, and only then | `pnpm run check-motion` |
+| A player keeps ticking while its track stack moves the pose, and only then; its independent effects and instances run only while track 0 plays; held right after `play()` it fires no event until it resumes, and moved while held its synced instance children land with it | `pnpm run check-motion` |
 | `ss-*` shaders compile, and their arithmetic (macOS) | `pnpm run check-shader` |
 | The Nitro glue compiles for iOS (macOS, Xcode) and Android (the NDK) | `pnpm run check-glue` |
 | Web stub barrel imports clean and throws (any OS, no Brain) | `pnpm run check-web-barrel` |

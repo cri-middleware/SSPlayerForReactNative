@@ -52,7 +52,7 @@ Copyright (c) CRI Middleware Co., Ltd. All rights reserved.
 ### Rust Runtime Dependencies
 
 `libssruntime` is written in Rust and depends on various third-party
-open-source crates — 20 under Apache-2.0, 3 under BSD-3-Clause, 1 under MIT and
+open-source crates — 19 under Apache-2.0, 2 under BSD-3-Clause, 1 under MIT and
 1 under the Unicode License v3.
 
 **License Location:**

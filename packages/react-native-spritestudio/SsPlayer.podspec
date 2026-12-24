@@ -2,8 +2,9 @@ require "json"
 
 package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 
-# Written next to the binaries by scripts/download-sdk.sh, so it cannot disagree
-# with the libssruntime actually in native/. "unknown" means a local build.
+# Written next to the binaries by scripts/download-sdk.sh and carried in the npm
+# tarball, so it names the release the libssruntime in native/ comes from,
+# whether installed in a checkout or fetched below. "unknown" means a local build.
 version_file = File.join(__dir__, "native", "VERSION")
 sdk_version = File.exist?(version_file) ? File.read(version_file).strip : "unknown"
 
@@ -29,6 +30,68 @@ unless skia_direct
 end
 
 xcframework = File.join(__dir__, "native", "libs", "ios", "libssruntime.xcframework")
+
+# The npm tarball carries no libssruntime. native/VERSION names the
+# SpriteStudio-SDK release it was packed against, and native/SHA256SUMS the
+# checksum of that release's static-libs archive. Without the xcframework — every
+# install from npm — the archive is downloaded once per machine into
+# ~/Library/Caches, checked against that checksum, and its iOS slice unpacked into
+# native/libs/ios: the layout download-sdk and build-runtime write in a checkout.
+# Done here rather than in a build phase because `vendored_frameworks` has to
+# exist when CocoaPods reads this file. REACT_NATIVE_SPRITESTUDIO_BINARIES_URL
+# replaces the release host: a mirror, or a file:// directory laid out as
+# <version>/<archive>.
+pinned_sums = File.join(__dir__, "native", "SHA256SUMS")
+if !File.directory?(xcframework) && File.exist?(pinned_sums) && sdk_version != "unknown"
+  require "digest"
+  require "fileutils"
+
+  expected, asset = File.read(pinned_sums).split
+  base_url = ENV["REACT_NATIVE_SPRITESTUDIO_BINARIES_URL"] ||
+             "https://github.com/cri-middleware/SpriteStudio-SDK/releases/download"
+  url = "#{base_url.chomp("/")}/#{sdk_version}/#{asset}"
+  archive = File.join(Dir.home, "Library", "Caches", "react-native-spritestudio", sdk_version, asset)
+
+  unless File.exist?(archive) && Digest::SHA256.file(archive).hexdigest == expected
+    Pod::UI.puts "[react-native-spritestudio] Fetching the SpriteStudio runtime: #{url}"
+    FileUtils.mkdir_p(File.dirname(archive))
+    # Renamed into place only once it matches, so an interrupted download or a
+    # concurrent `pod install` never leaves a partial archive at the cached path.
+    part = "#{archive}.#{Process.pid}.part"
+    unless system("curl", "-fL", "--retry", "3", "-o", part, url)
+      FileUtils.rm_f(part)
+      raise <<~MSG
+        [react-native-spritestudio] Could not download #{url}
+
+        The first `pod install` fetches the SpriteStudio runtime from the SDK release
+        this version of the package pins. Without access to github.com, set
+        REACT_NATIVE_SPRITESTUDIO_BINARIES_URL to a mirror (https:// or file://) that
+        holds #{sdk_version}/#{asset}.
+      MSG
+    end
+    actual = Digest::SHA256.file(part).hexdigest
+    unless actual == expected
+      FileUtils.rm_f(part)
+      raise "[react-native-spritestudio] #{url} is not the archive this package pins " \
+            "(sha256 #{actual}, expected #{expected})"
+    end
+    File.rename(part, archive)
+  end
+
+  staging = File.join(__dir__, "native", ".fetch-ios-#{Process.pid}")
+  FileUtils.rm_rf(staging)
+  begin
+    unless system("unzip", "-q", archive, "libs/ios/*", "-d", staging)
+      raise "[react-native-spritestudio] #{asset} (#{sdk_version}) has no libs/ios — the SDK release layout changed"
+    end
+    # A rename, so the xcframework appears whole or not at all.
+    FileUtils.mkdir_p(File.join(__dir__, "native", "libs"))
+    File.rename(File.join(staging, "libs", "ios"), File.dirname(xcframework)) unless File.directory?(xcframework)
+  ensure
+    FileUtils.rm_rf(staging)
+  end
+end
+
 unless File.directory?(xcframework)
   raise <<~MSG
     [react-native-spritestudio] libssruntime.xcframework is missing.

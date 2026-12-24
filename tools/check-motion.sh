@@ -1,8 +1,9 @@
 #!/bin/bash
 #
-# Guards when a root player keeps ticking: `cpp/SsTick.hpp`'s rule, run against
-# the host Brain on a stack laid case by case. See tools/ssmotion_check.cpp for
-# what a regression looks like either way.
+# Guards when a root player keeps ticking and when its effect and instance slots
+# get a tick's time: `cpp/SsTick.hpp`'s rules, run against the host Brain on a
+# stack laid case by case, and what a player held right after play() fires and
+# draws. See tools/ssmotion_check.cpp for what a regression looks like either way.
 #
 # Host-only, and needs neither flatc nor Skia: it builds against the committed
 # cpp/format/ headers and the host libssruntime, like check-hidden.sh.
@@ -11,6 +12,7 @@
 #   ssab            default: example/assets/ss/Ringo/Ringo.ssab
 #   once-animation  default: attack1
 #   loop-animation  default: wait1
+# The held cases read example/assets/ss/overall/, which deploy-examples converts.
 
 set -euo pipefail
 
@@ -41,6 +43,7 @@ clang++ -std=c++17 -O1 -g -fsanitize=address,undefined \
   -I"$NATIVE_INCLUDE" \
   -I"$PKG_DIR/cpp" \
   "$SCRIPT_DIR/ssmotion_check.cpp" \
+  "$PKG_DIR/cpp/SsInstance.cpp" \
   "$SDK_DIR/target/debug/libssruntime.a" \
   -o "$BUILD_DIR/ssmotion_check"
 

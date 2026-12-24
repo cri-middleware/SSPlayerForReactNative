@@ -48,9 +48,9 @@ wiring to your app going to the background.
 
 ## A player that holds still costs next to nothing
 
-A player that is not playing (never started, stopped, or finished with nothing else still moving the
-pose) builds no frame, and neither does a paused one with no effect or instance part, since
-nothing in it can move. Its view keeps the picture it last drew until something
+A player that is not playing (never started, paused, stopped, or finished with nothing else still
+moving the pose) builds no frame, since nothing in it can move: parts with independent playback
+stop with the player. `playing={false}` pauses, so it costs no more than a stop. Its view keeps the picture it last drew until something
 changes it: a seek, another animation, an override, a texture swap or a new
 placement. A `<SpriteStudioView>` holding still runs no frame loop until then,
 and a sprite in a scene costs the scene's loop a couple of cheap reads a frame.
@@ -62,10 +62,6 @@ so every tick is a new pose. With it off, an animation authored at 30 fps on a
 60 Hz display is drawn on every other tick and a held frame once, unless an
 effect or instance part moves on its own clock or the track stack is mid-fade or
 blending in another source.
-
-A paused player with an effect or instance part still advances, because parts
-with independent playback keep running in a pause. `playing={false}` pauses; if
-the pose is all you need, call `stop()` on the player through the ref instead.
 
 ## What a part follower adds
 

@@ -38,7 +38,7 @@ pnpm run download-sdk
 pnpm run build-runtime build=release
 ```
 
-`build-runtime` は `SpriteStudio-SDK/` submodule から同じレイアウトへビルドしますが、`VERSION` と `BUILD_MODE` は書かず（あれば消し）、そのため両者が混同されることはありません。ビルドする各プラットフォーム向けのターゲットを入れた Rust が必要で、iOS には Xcode、Android には NDK と `cargo-ndk` が要ります。`platform` を省くと `all` になるので、ツールチェーンが片方だけなら `platform=ios` か `platform=android` を指定してください。Windows では Android スライスのみを対象とします（iOS の xcframework には Xcode が必要）ので、そこでの完全な答えは `download-sdk` です。
+`build-runtime` は `SpriteStudio-SDK/` submodule から同じレイアウトへビルドしますが、`VERSION`・`BUILD_MODE`・`SHA256SUMS` は書かず（あれば消し）、そのため両者が混同されることはありません。ビルドする各プラットフォーム向けのターゲットを入れた Rust が必要で、iOS には Xcode、Android には NDK と `cargo-ndk` が要ります。`platform` を省くと `all` になるので、ツールチェーンが片方だけなら `platform=ios` か `platform=android` を指定してください。Windows では Android スライスのみを対象とします（iOS の xcframework には Xcode が必要）ので、そこでの完全な答えは `download-sdk` です。
 
 `build-runtime` は `key=value` 形式の引数を取り、submodule 以外の SDK チェックアウトを指す `$SSSDK` を尊重します。`download-sdk` はチェックアウトを読まず、オプションは `--force` だけです。
 
@@ -50,7 +50,7 @@ pnpm run download-sdk --force
 ::: warning 計測の前に release でビルドしてください
 `build=debug` の Brain は他のすべてのコストを覆い隠し、ベンチマークが見つけようとしている差を平坦にします。
 
-2 つのインストールは意図的に区別されています。`download-sdk` はインストールしたものの横にリリースの版とビルドモードを記録し、`build-runtime` はどちらも記録せず、ビルドモードの記録を消します。これにより `prepack` が、ローカルビルドや debug ビルドの Brain に対して作られた tarball の公開を拒否できます。
+2 つのインストールは意図的に区別されています。`download-sdk` はインストールしたものの横に、リリースの版、ビルドモード、アーカイブのチェックサムを記録します。`build-runtime` はどれも記録せず、あれば消します。これにより `prepack` が、ローカルビルドや debug ビルドの Brain に対して作られた tarball の公開を拒否できます。tarball が持つのはこの記録で、ライブラリは持ちません。アプリの podspec と `build.gradle` が、その版のアーカイブをダウンロードしてそのチェックサムと照合します。
 :::
 
 ## サンプルパックを変換する
@@ -83,7 +83,7 @@ pnpm run run-ios         # または: pnpm run run-android
 | FlatBuffers アクセサが最新かつ読み取りパスが健全（`flatc` が必要） | `pnpm run check-framedata` |
 | マスク描画、およびインスタンスの子へまたがるマスク（macOS） | `pnpm run check-mask` |
 | 描画プランから外れている間もインスタンスとエフェクトのスロットが進み続け、非表示のエフェクトはパーティクルを作らないこと | `pnpm run check-hidden` |
-| トラックスタックが姿勢を動かしているあいだはプレイヤーが tick を続け、それ以外では止まること | `pnpm run check-motion` |
+| トラックスタックが姿勢を動かしているあいだはプレイヤーが tick を続け、それ以外では止まること。独立再生のエフェクトとインスタンスは、トラック 0 の再生中だけ進むこと。`play()` の直後に止めたプレイヤーは再開までイベントを出さず、止めたまま位置を移すと同期するインスタンスの子も揃うこと | `pnpm run check-motion` |
 | `ss-*` シェーダーがコンパイルでき、その演算が正しいこと（macOS） | `pnpm run check-shader` |
 | Nitro まわりの C++ が iOS（macOS・Xcode）と Android（NDK）向けにコンパイルできること | `pnpm run check-glue` |
 | web スタブバレルが import 可能で throw すること（OS 不問、Brain 不要） | `pnpm run check-web-barrel` |

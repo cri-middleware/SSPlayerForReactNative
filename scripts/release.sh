@@ -93,7 +93,7 @@ echo ""
 if gh release view "$TAG" >/dev/null 2>&1; then
     echo "${APP}: ${TAG} already has a Release — nothing to draft."
 else
-    args=(--verify-tag --title "SpriteStudio Player for React Native ${TAG}" --generate-notes --draft)
+    args=(--verify-tag --title "${TAG}" --generate-notes --draft)
     channel="$("${SCRIPTDIR}/release-channel.sh" "$TAG")"
     [ "$channel" != prerelease ] || args+=(--prerelease)
     # A patch to an earlier line: the notes start from the full release before

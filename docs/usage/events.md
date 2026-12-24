@@ -61,9 +61,18 @@ silent under the ringer switch without `expo-audio`'s `setAudioModeAsync({ plays
 
 **Skip what a seek lands on.** A `seek` makes the next update the player runs report the keys of the
 frame it landed on — user data and signals as well as audio — though the playhead crossed none of them:
-at once while playing, and for a seek made while paused, by the first tick after `resume()`. To keep a
+at once while playing, and for a seek made while paused, on the first tick after `resume()`. To keep a
 seek silent, skip the keys the first update after it reports whose `frameNo` is the landing frame. The
 first frame after `play()` is meant to sound.
+
+## The start frame's events wait until playback moves {#start-frame-events}
+
+`pause()` right after `play()` shows the start frame and waits on it. That frame's events do not
+come meanwhile: they come once, on the first tick after `resume()`. After a `stop()` right after
+`play()` they do not come at all, and the next `play()` brings its own start frame's. To wait on a
+frame of your choice, pass it to `play(startFrame)` and pause. A `seek` is no substitute: the first
+tick after `resume()` reports the frame it landed on. `onAnimationStarted` still fires on `play()`,
+held or not.
 
 ## Lifecycle
 

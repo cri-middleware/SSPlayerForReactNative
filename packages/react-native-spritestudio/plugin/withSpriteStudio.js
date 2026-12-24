@@ -39,6 +39,15 @@ const {
 /** Where the packs live when the app does not say otherwise. */
 const DEFAULT_ASSETS = ['./assets/ss']
 
+/**
+ * The ABIs the pinned SDK release's static-libs archive carries, for the one
+ * moment no `native/libs/android/` exists to read them off: an install from npm,
+ * before its first Gradle run unpacks them. prepack checks this list against
+ * the archive download-sdk installed, so a release that changes the set cannot
+ * be packed with a stale one.
+ */
+const RELEASE_ABIS = ['arm64-v8a', 'armeabi-v7a', 'x86_64']
+
 const IOS_PHASE_NAME = 'SpriteStudio assets'
 const KEY_ARCHITECTURES = 'reactNativeArchitectures'
 const GRADLE_FILE = 'spritestudio-assets.gradle'
@@ -101,9 +110,12 @@ function withSpriteStudio(config, options = {}) {
  *
  * Read off `native/libs/android/` rather than hardcoded, so a Brain built with a
  * different set (a local `build-runtime` slice, or a future x86) is respected
- * instead of overruled. When that directory is absent the property is left
- * exactly as it is: nothing can be built yet either way, and the CMake check
- * says so with the install command, which is the more useful failure.
+ * instead of overruled. An install from npm has no such directory until its
+ * first Gradle run, which comes after prebuild: build.gradle then unpacks the
+ * pinned release's slices, so `RELEASE_ABIS` stands in for them. With neither
+ * that directory nor the pin, the property is left exactly as it is: nothing
+ * can be built yet either way, and the CMake check says so with the install
+ * command, which is the more useful failure.
  *
  * Only ever removes. An app that asked for fewer keeps its own list, since this
  * is an intersection.
@@ -140,10 +152,16 @@ function narrowArchitectures(properties) {
   )
 }
 
-/** The ABIs `native/libs/android/` holds, or null when it is not installed. */
+/**
+ * The ABIs `native/libs/android/` holds; the pinned release's when build.gradle
+ * has yet to unpack them there; or null when neither is installed.
+ */
 function availableAbis() {
-  const dir = path.join(__dirname, '..', 'native', 'libs', 'android')
-  if (!fs.existsSync(dir)) return null
+  const native = path.join(__dirname, '..', 'native')
+  const dir = path.join(native, 'libs', 'android')
+  if (!fs.existsSync(dir)) {
+    return fs.existsSync(path.join(native, 'SHA256SUMS')) ? RELEASE_ABIS : null
+  }
   const abis = fs
     .readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory() && fs.existsSync(path.join(dir, e.name, 'libssruntime.a')))
@@ -333,3 +351,5 @@ function groovyQuote(value) {
 
 module.exports = withSpriteStudio
 module.exports.default = withSpriteStudio
+// For prepack, which checks it against the archive it packs against.
+module.exports.RELEASE_ABIS = RELEASE_ABIS
