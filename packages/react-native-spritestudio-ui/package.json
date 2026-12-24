@@ -27,7 +27,7 @@
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-test-renderer": "^19.3.1",
-    "react-native-builder-bob": "^0.44.1",
+    "react-native-builder-bob": "^0.44.2",
     "react-native-spritestudio": "workspace:*",
     "react-test-renderer": "19.3.0",
     "typescript": "^7.1.2",

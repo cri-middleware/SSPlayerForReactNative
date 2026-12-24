@@ -75,9 +75,9 @@
   "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-test-renderer": "^19.3.1",
-    "expo": "^58.1.4",
+    "expo": "^58.1.5",
     "nitrogen": "^0.37.2",
-    "react-native-builder-bob": "^0.44.1",
+    "react-native-builder-bob": "^0.44.2",
     "react-native-nitro-modules": "^0.37.2",
     "react-test-renderer": "19.3.0",
     "typescript": "^7.1.2",

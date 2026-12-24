@@ -13,7 +13,7 @@
     "fighting over one JSI registration. The rest are ordinary."
   ],
   "dependencies": {
-    "expo": "^58.1.4",
+    "expo": "^58.1.5",
     "expo-audio": "^58.0.12",
     "expo-build-properties": "~58.0.12",
     "expo-dev-client": "^58.0.23",
@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
-    "babel-preset-expo": "~58.0.31",
+    "babel-preset-expo": "~58.0.32",
     "typescript": "^7.1.2"
   },
   "scripts": {
