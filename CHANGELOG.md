@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [7.0.0] - 2026-12-24
 
 ### Changed
 - **The native core is no longer in the npm package**, which shrinks from about 12 MB to under
@@ -23,6 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **An effect part shown again on a stopped player draws its particles at once.** Clearing the
   override that hid it left it empty until the player next played or was seeked.
+- **A color or cell override with `overwriteOnNextKeyframe` holds from the start frame.** Set before
+  `play()`, or after it and before the first tick, it was handed back to the animation at once on a
+  part that has a key on that frame. It now lasts until the next key.
+- **An effect part keeps going through a crossfade that changes only its independent playback.** When
+  both animations key the same effect on the same frame, it carries on from where it is instead of
+  starting over.
 - **The Android build raises no Gradle deprecation warnings from this package.** `android/build.gradle`
   set `namespace`, `prefab` and `buildConfig` with the space syntax, which Gradle 9 deprecates and
   Gradle 10 removes.
