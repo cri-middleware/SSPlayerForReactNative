@@ -216,6 +216,13 @@ export default withMermaid({
   },
 
   themeConfig: {
+    // The API reference has no Japanese pages, so its language switch goes to the page that introduces it.
+    i18nRouting: (_data, route, locale) => {
+      const page = route.data.relativePath.replace(/^ja\//, '')
+      const root = locale === 'ja' ? '/ja/' : '/'
+      if (page.startsWith('api/')) return `${root}api-guide`
+      return root + page.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '') + route.query + route.hash
+    },
     search: { provider: 'local' },
     socialLinks: [
       { icon: 'github', link: GITHUB },
