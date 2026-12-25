@@ -121,7 +121,8 @@ scene, every sprite in it.
 
 That is deliberate: the exception is yours, and it goes to the view's (or the scene's) `onError`
 prop, or to `console.error` as "the frame loop stopped" without one, rather than being swallowed. The
-clock stays stopped until the view remounts or gets a new player. Wrap the handler body if you would
+clock stays stopped until the view remounts, is laid out at another size or gets a new player; a
+scene's also starts again when its `paused` or its sprites change. Wrap the handler body if you would
 rather it did not.
 
 ## Everything vanished after a seek

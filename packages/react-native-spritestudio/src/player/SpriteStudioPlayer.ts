@@ -1114,7 +1114,7 @@ export class SpriteStudioPlayer implements SpriteStudioPlayerApi {
 
   /**
    * Where a part is this frame, in player-local units, or null if it has no
-   * matrix — an unknown name, or a frame before the first `advance`.
+   * matrix — an unknown name, or before an animation is set up.
    *
    * Player-local: `rootTransform` still has to be applied to reach the screen,
    * and `useSsPartTransform` is what does that.
@@ -1144,13 +1144,11 @@ export class SpriteStudioPlayer implements SpriteStudioPlayerApi {
    * attachments. `useSsPartTransform` reports the pose only, so this is the
    * call a host makes alongside it.
    *
-   * Read from the **display** frame — floored when sub-frame is off, the same
-   * frame that was drawn — so it cannot disagree with what is on screen. It is
+   * Read from the **display** frame, floored when sub-frame is off. It is
    * that frame's hide: the animation's own, and a {@link setPartOverrides}
    * `hide: true` too, on every descendant it hides when `cascade` is set. An
-   * override shows up once the player next advances or seeks, and at once on
-   * a paused or stopped player. False for an
-   * unknown name, an out-of-range index and before the first `advance`;
+   * override shows up in the next read, even before the player draws it. False for
+   * an unknown name, an out-of-range index and before an animation is set up;
    * {@link findPartIndex} is the existence test.
    */
   isPartHidden(part: string | number): boolean {

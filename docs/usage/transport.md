@@ -78,8 +78,8 @@ like.
 `partNames()` lists the parts in part-index order — what turns the `partIndex` on
 an event back into something a human reads, and what fills a part picker. An
 unnamed part holds its slot as `''`, so the list stays index-aligned. Prefer its
-`length` to `partCount`, which counts the runtime's part matrices and is `0` until the
-first `advance`.
+`length` to `partCount`, which counts the runtime's part matrices and is `0` until an
+animation is set up.
 
 `justLooped` is a **pulse**: true only inside the tick `advance` just ran, and
 replaced by the next one. `onAnimationLooped` delivers the same edge if you would rather not
