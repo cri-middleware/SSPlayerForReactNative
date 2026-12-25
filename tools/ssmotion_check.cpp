@@ -278,7 +278,7 @@ class HeldChild final : public sscore::SsInstanceChild {
   bool ok() const { return ctx_ != nullptr; }
 
   void* instanceContext() const override { return ctx_; }
-  void instancePlay() override { ss_runtime_play(ctx_); }
+  void instancePlay(float frame) override { ss_runtime_play_with_start_frame(ctx_, frame); }
   void instanceStop() override { ss_runtime_stop(ctx_); }
   void instanceResetSlots() override {}
   void instanceStepSlots(float, float, bool) override {}

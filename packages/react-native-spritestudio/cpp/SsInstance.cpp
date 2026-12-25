@@ -35,7 +35,7 @@ void SsInstanceSlots::step(void* parentContext, float parentFrame, float dtMilli
     // A new `EventInstance` edge. See `SsInstanceChild::instancePlay` for why
     // this is required rather than a notification.
     if (r.transitioned) {
-      state.child->instancePlay();
+      state.child->instancePlay(r.child_frame_no);
       // The child restarts from its section start, so its own grandchildren and
       // effects restart with it. Left alone they carry on from where they were,
       // and a finite independent one inside never shows again. Before the step
@@ -47,11 +47,7 @@ void SsInstanceSlots::step(void* parentContext, float parentFrame, float dtMilli
     state.visible = r.visible;
     if (!r.visible) continue;
 
-    // The step's frame, the transition tick included. The section change has
-    // already put an independent child on its first frame for the direction —
-    // where `play()` snaps it — and a synced child's frame follows the parent.
-    // Reading the clock back after `play()` would put a synced child at its
-    // section start for that tick instead.
+    // The step's frame, the transition tick included.
     state.childFrame = r.child_frame_no;
 
     // The child's *animation* clock is the Brain's, but its effects and its own

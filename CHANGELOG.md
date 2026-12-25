@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with such a name played another animation of the pack.
 - **`ssUnload` during an `ssPreload` frees the pack.** The preload went on to keep the pack and its
   textures until a second `ssUnload` or `ssClearCaches`.
+- **Effects and nested instances start right inside an instance that starts partway.** After a seek
+  into the middle of an instance without independent playback, those inside it were drawn as at its
+  section's start: for one frame while playing, and until the next frame when paused or stopped.
 
 ## [7.0.0] - 2026-12-24
 

@@ -61,11 +61,13 @@ struct SsInstanceChild {
   /// the `EventInstance` is resolved against the *parent's*.
   virtual void* instanceContext() const = 0;
 
-  /// Starts the child from its just-configured start frame.
+  /// Starts the child on `frame`, the one `step` returned: its section's first
+  /// for an independent child, and wherever the parent has it for a synced one.
+  /// From the section's start instead, a synced child's own slots would look
+  /// their keys up there for that tick, and a held child keeps that picture.
   ///
-  /// Right whether or not `step` leaves the child playing: a transition *is*
-  /// "start this instance from its start", so a rewind is the intended effect.
-  virtual void instancePlay() = 0;
+  /// Right whether or not `step` leaves the child playing.
+  virtual void instancePlay(float frame) = 0;
 
   /// Halts the child's own clock. Called once at setup, because a child must not
   /// self-advance before its `EventInstance` has ever fired.

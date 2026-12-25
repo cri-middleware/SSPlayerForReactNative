@@ -118,8 +118,8 @@ class HostChild final : public sscore::SsInstanceChild {
     ++steps_;
     return ctx_;
   }
-  void instancePlay() override {
-    if (ctx_ != nullptr) ss_runtime_play(ctx_);
+  void instancePlay(float frame) override {
+    if (ctx_ != nullptr) ss_runtime_play_with_start_frame(ctx_, frame);
   }
   void instanceStop() override {
     if (ctx_ != nullptr) ss_runtime_stop(ctx_);

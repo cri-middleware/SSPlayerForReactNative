@@ -1389,14 +1389,13 @@ void HybridSsContext::refreshFrame() {
 
 // --- this player, driven as somebody else's instance child -------------------
 
-void HybridSsContext::instancePlay() {
+void HybridSsContext::instancePlay(float frame) {
   if (ctx_ == nullptr) return;
   // Deliberately *not* this class's `play()`: that one also resyncs, reading the
-  // clock back and stepping the slots at it, which puts a synced child at its
-  // section start for this tick. What is wanted here is only the Brain-side
-  // head-out that `ss_instance_slot_step` has configured and left un-started;
-  // the caller rewinds this player's slots separately.
-  ss_runtime_play(ctx_);
+  // clock back and stepping the slots at it. What is wanted here is only the
+  // Brain-side head-out that `ss_instance_slot_step` has configured and left
+  // un-started; the caller rewinds this player's slots and steps them.
+  ss_runtime_play_with_start_frame(ctx_, frame);
 }
 
 void HybridSsContext::instanceStop() {
