@@ -885,6 +885,35 @@ describe('the content box', () => {
 
     expect(internal.names()).not.toContain('measureContentBox')
   })
+
+  // Measuring leaves the context on the last animation measured, and no setup
+  // follows a name that fails.
+  it.each(['animation', 'pack'] as const)('measures nothing for a name the pack does not have (%s)', async (scope) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const player = await loaded({ animation: 'Idle', measure: { scope } })
+    const box = player.contentBox
+    const internal = SsInternalPlayer.last()
+    internal.calls.length = 0
+
+    expect(player.setAnimation('typo')).toBe(false)
+
+    expect(internal.names()).not.toContain('measureContentBox')
+    expect(player.contentBox).toEqual(box)
+    expect(box).not.toBeNull()
+  })
+
+  it('measures the pack once a load that named a missing animation gets a real one', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const player = await loaded({ animation: 'typo', measure: { scope: 'pack' } })
+    const internal = SsInternalPlayer.last()
+    expect(internal.names()).not.toContain('measureContentBox')
+
+    player.setAnimation('Walk')
+    player.setAnimation('Idle')
+
+    expect(internal.argsOf('measureContentBox')).toHaveLength(1)
+    expect(player.contentBox).not.toBeNull()
+  })
 })
 
 describe('before a load', () => {

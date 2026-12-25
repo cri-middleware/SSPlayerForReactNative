@@ -744,8 +744,9 @@ export class SpriteStudioPlayer implements SpriteStudioPlayerApi {
 
     // An animation-scoped box describes *this* animation, so switching makes it
     // stale. A pack-scoped one is the union over the whole file and does not
-    // change — which is the point of asking for it.
-    if (this.measureRequest?.scope === 'animation' && this.measuredFor !== name) {
+    // change — which is the point of asking for it — so it is measured here only
+    // when the load named an animation the pack does not have.
+    if (this.measureRequest?.scope === 'animation' ? this.measuredFor !== name : this.measuredFor == null) {
       this.remeasure(name)
     }
 
@@ -1902,9 +1903,11 @@ export class SpriteStudioPlayer implements SpriteStudioPlayerApi {
     const internal = this.internalPlayer
     const request = this.measureRequest
     if (internal == null || request == null) return
-    const names =
-      request.scope === 'pack' ? internal.getAnimationNames() : [animation]
-    if (names.length === 0) return
+    const all = internal.getAnimationNames()
+    // `setupAnimation` fails on a name the pack does not have, so nothing would
+    // take the context off the animation measured last.
+    if (!all.includes(animation)) return
+    const names = request.scope === 'pack' ? all : [animation]
     const box = internal.measureContentBox(names, request.maxFrames ?? 0)
     this.measuredFor = animation
     // A zero-sized box means nothing drew — keep null rather than publishing a
