@@ -7,11 +7,13 @@ import {
   type SsSource,
 } from './source'
 
-/**
- * Which atlas keys each preloaded pack is holding, so `ssUnload` can give back
- * exactly those and not another pack's.
- */
-const preloaded = new Map<string, string[]>()
+/** What one preload holds so far, so `ssUnload` can give back exactly that. */
+interface Claim {
+  pack: boolean
+  atlases: string[]
+}
+
+const preloaded = new Map<string, Claim>()
 // `ssClearCaches` gives back every lease this map stands for, so it goes too.
 onCachesCleared(() => preloaded.clear())
 
@@ -40,23 +42,34 @@ export async function ssPreload(
   if (preloaded.has(uri)) return
   // Claimed before the first await, so two screens preloading the same pack at
   // once do not both run the throwaway player.
-  preloaded.set(uri, [])
+  const claim: Claim = { pack: false, atlases: [] }
+  preloaded.set(uri, claim)
+  // `ssUnload` and `ssClearCaches` give back what the claim held when they came;
+  // whatever arrives after that is this function's not to keep.
+  const isHeld = (): boolean => preloaded.get(uri) === claim
 
   try {
     await preloadResource(source)
+    if (!isHeld()) {
+      unloadResource(source)
+      return
+    }
+    claim.pack = true
     const player = new SpriteStudioPlayer()
     try {
       await player.load(source, { animation: options?.animation })
-      const keys = player.textureCacheKeys
-      for (const key of keys) ssImageCache.retain(key)
-      preloaded.set(uri, keys)
+      if (!isHeld()) return
+      claim.atlases = player.textureCacheKeys
+      for (const key of claim.atlases) ssImageCache.retain(key)
     } finally {
       // The player has done its job. Its leases go back; the retained ones stay.
       player.dispose()
     }
   } catch (error) {
-    preloaded.delete(uri)
-    unloadResource(source)
+    if (isHeld()) {
+      preloaded.delete(uri)
+      unloadResource(source)
+    }
     throw error
   }
 }
@@ -69,11 +82,11 @@ export async function ssPreload(
  */
 export function ssUnload(source: SsSource): void {
   const uri = resolveSourceUri(source)
-  const keys = preloaded.get(uri)
-  if (keys == null) return
+  const claim = preloaded.get(uri)
+  if (claim == null) return
   preloaded.delete(uri)
-  for (const key of keys) ssImageCache.releaseRetained(key)
-  unloadResource(source)
+  for (const key of claim.atlases) ssImageCache.releaseRetained(key)
+  if (claim.pack) unloadResource(source)
 }
 
 /** Sources currently held by `ssPreload`. */

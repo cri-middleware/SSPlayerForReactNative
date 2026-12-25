@@ -124,6 +124,44 @@ describe('ssUnload', () => {
     expect(ssImageCache.size).toBe(1)
   })
 
+  // A screen that unmounts before its preload is done. What the preload took
+  // afterwards had no ssUnload left to give it back.
+  it.each(['the pack', 'the atlases'])('leaves nothing held when it comes while %s load', async (stage) => {
+    let resume = (): void => {}
+    const gate = new Promise<void>((resolve) => { resume = resolve })
+    if (stage === 'the pack') preloadResource.mockImplementationOnce(() => gate)
+    else {
+      const load = loadResource.getMockImplementation()!
+      loadResource.mockImplementationOnce(async (source) => {
+        await gate
+        return load(source)
+      })
+    }
+    const pending = ssPreload(PACK)
+    for (let i = 0; i < 5; i++) await Promise.resolve()
+
+    ssUnload(PACK)
+    resume()
+    await pending
+
+    expect(ssPreloadedSources()).toEqual([])
+    expect(ssImageCache.size).toBe(0)
+    expect(unloadResource).toHaveBeenCalledOnce()
+  })
+
+  it('leaves a preload that starts again meanwhile what it holds', async () => {
+    const first = ssPreload(PACK)
+    ssUnload(PACK)
+    const second = ssPreload(PACK)
+    await Promise.all([first, second])
+
+    expect(ssPreloadedSources()).toEqual([PACK])
+    expect(ssImageCache.size).toBe(1)
+    // Both retained the pack; only the first gives it back.
+    expect(preloadResource).toHaveBeenCalledTimes(2)
+    expect(unloadResource).toHaveBeenCalledOnce()
+  })
+
   it('is a no-op for a source nothing preloaded', () => {
     ssUnload('ss/never.ssab')
     expect(unloadResource).not.toHaveBeenCalled()
