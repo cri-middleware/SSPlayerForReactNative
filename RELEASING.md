@@ -4,7 +4,7 @@ Maintainers only. Contributors do not run any of this — see [CONTRIBUTING.md](
 
 ## Cutting a release
 
-Anyone with the Write role on this repository can cut a release: every step is a branch, a pull request, a tag, a workflow run or a Release, so nothing depends on whose machine runs it beyond looking at the drawing on a device. You need `git`, `gh` (run `gh auth login` once), Node.js and pnpm, and for step 6, `npm` signed in to an account that can publish `react-native-spritestudio` and `react-native-spritestudio-ui`. The repository needs GitHub Pages enabled with GitHub Actions as its source, and a `v*` tag rule on its `github-pages` environment, or publishing a Release deploys nothing; both are settings a repository admin makes. Each package on npm needs a trusted publisher for this repository's `release.yml`, allowed to stage. npm sets one up only for a package it already has, so each package's first version goes out by hand (step 6). The commands are bash: in zsh, run `setopt interactive_comments` first, so that the `#` comments are not taken as arguments; on Windows, use Git Bash.
+Anyone with the Write role on this repository can cut a release: every step is a branch, a pull request, a tag, a workflow run or a Release, so nothing depends on whose machine runs it beyond looking at the drawing on a device. You need `git`, `gh` (run `gh auth login` once), Node.js and pnpm, and for step 6, `npm` signed in to an account that can publish `react-native-spritestudio` and `react-native-spritestudio-ui`. The repository needs GitHub Pages enabled with GitHub Actions as its source, and a `v*` tag rule on its `github-pages` environment, or publishing a Release deploys nothing; both are settings a repository admin makes. Each package on npm needs a trusted publisher for this repository's `release.yml`, allowed to stage. The commands are bash: in zsh, run `setopt interactive_comments` first, so that the `#` comments are not taken as arguments; on Windows, use Git Bash.
 
 Both workflow runs, the QA build in step 3 and the Release in step 5, can run on a Mac instead: besides converting the example packs, the workflow runs nothing but the scripts those steps name. They run the host checks, so that route needs what those need besides: Rust, to build a host Brain, `flatc`, and the example packs `pnpm run deploy-examples` converts ([CONTRIBUTING.md](./CONTRIBUTING.md) lists the checks).
 
@@ -14,7 +14,7 @@ Every block runs as written in a new shell: it works out what it needs from the 
 
 ### 1. Branch
 
-A release that ships `develop`'s work is cut from `develop`: a new `X.Y`, or `7.0.0` after `7.0.0-beta.1`. A patch release ships only fixes: it is cut from the line's latest tag, and its fixes are committed or cherry-picked onto it. Either way, an earlier `release/X.Y` that is still there is replaced. Run the block that fits.
+A release that ships `develop`'s work is cut from `develop`: a new `X.Y`, as in `7.1.0`. A patch release ships only fixes: it is cut from the line's latest tag, and its fixes are committed or cherry-picked onto it. Either way, an earlier `release/X.Y` that is still there is replaced. Run the block that fits.
 
 For `develop`'s work:
 
@@ -113,9 +113,7 @@ gh pr merge "${BRANCH:?}" --merge &&
 
 ### 5. Build the Release
 
-Dispatch from the tag. The run builds and checks again with `scripts/release.sh`, and creates a **draft** Release carrying the two tarballs it checked, `SHA256SUMS` and generated notes; nothing is public yet. Run the block that fits: npm cannot stage a package's first version, so its run adds `-f publish_npm=false`, and step 6 publishes it by hand.
-
-For a version npm can stage:
+Dispatch from the tag. The run builds and checks again with `scripts/release.sh`, and creates a **draft** Release carrying the two tarballs it checked, `SHA256SUMS` and generated notes; nothing is public yet.
 
 ```bash
 git fetch origin --tags
@@ -124,16 +122,7 @@ RUN=$(gh workflow run release.yml --ref "${TAG:?}" -f upload_release=true | sed 
 gh run watch "${RUN:?}" --exit-status
 ```
 
-For a package's first version:
-
-```bash
-git fetch origin --tags
-TAG=$(git describe --exact-match --tags --match 'v[0-9]*' origin/main)
-RUN=$(gh workflow run release.yml --ref "${TAG:?}" -f upload_release=true -f publish_npm=false | sed 's|.*/||')
-gh run watch "${RUN:?}" --exit-status
-```
-
-A tag that does not match the package version fails the run. A tag that already has a Release, draft or published, keeps it as it is, so delete a draft before dispatching again ([Undoing a release](#undoing-a-release)). The run then stages both tarballs on npm, the core first, under the dist-tag `scripts/npm-dist-tag.sh` picks, where they wait for step 6. The two inputs are independent: `-f upload_release=false` stages on npm without touching the Release, and with both off a run from the tag only builds.
+A tag that does not match the package version fails the run. A tag that already has a Release, draft or published, keeps it as it is, so delete a draft before dispatching again ([Undoing a release](#undoing-a-release)). The run then stages both tarballs on npm, the core first, under the dist-tag `scripts/npm-dist-tag.sh` picks, where they wait for step 6. The two inputs are independent: `-f upload_release=false` stages on npm without touching the Release, `-f publish_npm=false` drafts the Release and stages nothing, and with both off a run from the tag only builds.
 
 On a Mac, the same script makes the same draft without the workflow, and stages nothing: step 6 publishes by hand. It refuses anything but a clean checkout of the tag that `origin` has, and requires `flatc`, so that no check is skipped.
 
@@ -160,7 +149,7 @@ npm view react-native-spritestudio dist-tags      # the version just approved, u
 npm view react-native-spritestudio-ui dist-tags
 ```
 
-A release the run did not stage — a package's first, one dispatched with `publish_npm=false`, one cut on a Mac, or one whose **Stage on npm** failed — is published by hand instead, from the same tarball. `scripts/npm-dist-tag.sh` picks the dist-tag: `latest` for a full release, and for a prerelease while the package's `latest` is not yet a full release; the prerelease's word (`beta`, `rc`) after that. The loop publishes the core first, and stops at the first failure.
+A release the run did not stage — one dispatched with `publish_npm=false`, one cut on a Mac, or one whose **Stage on npm** failed — is published by hand instead, from the same tarball. `scripts/npm-dist-tag.sh` picks the dist-tag: `latest` for a full release, and the prerelease's word (`beta`, `rc`) for a prerelease. The loop publishes the core first, and stops at the first failure.
 
 ```bash
 git fetch origin --tags
@@ -175,7 +164,7 @@ done
 
 ### 7. Publish the Release
 
-Edit the notes and **Publish release** as the draft is marked: `scripts/release-channel.sh` made it a pre-release when a full release is already tagged, and left it to become Latest otherwise. Publishing also starts `pages.yml`, which, for a Release that becomes Latest, deploys the [documentation site](https://cri-middleware.github.io/SSPlayerForReactNative/). Watch the run through, then open the site; the block waits up to a minute for the run, which appears a few seconds after the Release is published. A failed run leaves the Release published and the site as it was. Once the cause is fixed, re-run it with `gh run rerun <run-id>`, the run the block watched; a re-run builds the same tag.
+Edit the notes and **Publish release** as the draft is marked: `scripts/release-channel.sh` marked it as a pre-release if its version is a prerelease, and left a full release to become Latest. Publishing also starts `pages.yml`, which, for a Release that becomes Latest, deploys the [documentation site](https://cri-middleware.github.io/SSPlayerForReactNative/). Watch the run through, then open the site; the block waits up to a minute for the run, which appears a few seconds after the Release is published. A failed run leaves the Release published and the site as it was. Once the cause is fixed, re-run it with `gh run rerun <run-id>`, the run the block watched; a re-run builds the same tag.
 
 ```bash
 git fetch origin --tags
@@ -261,7 +250,7 @@ It runs anywhere, but off macOS it skips `check-mask` and `check-shader`, which 
 
 ## リリースの手順
 
-このリポジトリの Write ロールを持つ人なら誰でもリリースできます。どの手順もブランチ・プルリクエスト・タグ・ワークフローの実行・Release のいずれかで、端末で描画を見る部分を除けば、誰の手元で実行しても結果は変わりません。必要なのは `git`、`gh`（最初に一度 `gh auth login`）、Node.js、pnpm、それに手順 6 のための `npm` で、`react-native-spritestudio` と `react-native-spritestudio-ui` に publish できるアカウントでログインしておきます。リポジトリ側では、GitHub Pages を有効にしてソースを GitHub Actions にし、`github-pages` environment に `v*` のタグのルールを足しておく必要があります。どちらかが欠けると、Release を公開しても何もデプロイされません。どちらもリポジトリの admin が行う設定です。npm 側では、それぞれのパッケージに、このリポジトリの `release.yml` を trusted publisher として登録し、stage を許可しておきます。npm はすでにあるパッケージにしか trusted publisher を設定できないので、各パッケージの最初のバージョンは手作業で出します（手順 6）。コマンドは bash です。zsh では、`#` のコメントが引数として渡されないよう、先に `setopt interactive_comments` を実行します。Windows では Git Bash を使います。
+このリポジトリの Write ロールを持つ人なら誰でもリリースできます。どの手順もブランチ・プルリクエスト・タグ・ワークフローの実行・Release のいずれかで、端末で描画を見る部分を除けば、誰の手元で実行しても結果は変わりません。必要なのは `git`、`gh`（最初に一度 `gh auth login`）、Node.js、pnpm、それに手順 6 のための `npm` で、`react-native-spritestudio` と `react-native-spritestudio-ui` に publish できるアカウントでログインしておきます。リポジトリ側では、GitHub Pages を有効にしてソースを GitHub Actions にし、`github-pages` environment に `v*` のタグのルールを足しておく必要があります。どちらかが欠けると、Release を公開しても何もデプロイされません。どちらもリポジトリの admin が行う設定です。npm 側では、それぞれのパッケージに、このリポジトリの `release.yml` を trusted publisher として登録し、stage を許可しておきます。コマンドは bash です。zsh では、`#` のコメントが引数として渡されないよう、先に `setopt interactive_comments` を実行します。Windows では Git Bash を使います。
 
 ワークフローの 2 つの実行、手順 3 の QA ビルドと手順 5 の Release は、どちらも代わりに Mac の手元で実行できます。ワークフローが実行するのは、サンプルパックの変換を除けば、その手順が名前を挙げるスクリプトだけだからです。それらのスクリプトはホストチェックを実行するので、この経路にはその検査に要るもの、つまりホスト用の Brain をビルドする Rust と `flatc`、それに `pnpm run deploy-examples` で変換したサンプルパックも必要です（検査の一覧は [CONTRIBUTING.md](./CONTRIBUTING.md) にあります）。
 
@@ -271,7 +260,7 @@ It runs anywhere, but off macOS it skips `check-mask` and `check-shader`, which 
 
 ### 1. ブランチ
 
-`develop` の作業を出すリリースは `develop` から切ります。新しい `X.Y` や、`7.0.0-beta.1` の後の `7.0.0` がこれに当たります。パッチリリースは修正だけを出すもので、その系統の最新のタグから切り、修正をそこへコミットするか cherry-pick します。どちらの場合も、以前の `release/X.Y` が残っていれば置き換えます。当てはまる方のブロックを実行します。
+`develop` の作業を出すリリースは `develop` から切ります。新しい `X.Y`（`7.1.0` など）がこれに当たります。パッチリリースは修正だけを出すもので、その系統の最新のタグから切り、修正をそこへコミットするか cherry-pick します。どちらの場合も、以前の `release/X.Y` が残っていれば置き換えます。当てはまる方のブロックを実行します。
 
 `develop` の作業を出すとき:
 
@@ -370,9 +359,7 @@ gh pr merge "${BRANCH:?}" --merge &&
 
 ### 5. Release のビルド
 
-タグからワークフローを実行します。run は `scripts/release.sh` でもう一度ビルドして検査し、検査した 2 つの tarball と `SHA256SUMS`、自動生成のリリースノート付きで**下書き**の Release を作ります。まだ何も公開されていません。当てはまる方のブロックを実行します。npm はパッケージの最初のバージョンを stage できないので、その run には `-f publish_npm=false` を足し、手順 6 で手作業で publish します。
-
-npm が stage できるバージョンのとき:
+タグからワークフローを実行します。run は `scripts/release.sh` でもう一度ビルドして検査し、検査した 2 つの tarball と `SHA256SUMS`、自動生成のリリースノート付きで**下書き**の Release を作ります。まだ何も公開されていません。
 
 ```bash
 git fetch origin --tags
@@ -381,16 +368,7 @@ RUN=$(gh workflow run release.yml --ref "${TAG:?}" -f upload_release=true | sed 
 gh run watch "${RUN:?}" --exit-status
 ```
 
-パッケージの最初のバージョンのとき:
-
-```bash
-git fetch origin --tags
-TAG=$(git describe --exact-match --tags --match 'v[0-9]*' origin/main)
-RUN=$(gh workflow run release.yml --ref "${TAG:?}" -f upload_release=true -f publish_npm=false | sed 's|.*/||')
-gh run watch "${RUN:?}" --exit-status
-```
-
-パッケージのバージョンと食い違うタグからの実行は失敗します。Release がすでにあるタグでは、下書きでも公開済みでも、その Release に触れないので、もう一度実行するときは先に下書きを消します（[リリースの取り消し](#リリースの取り消し)）。run は続けて、`scripts/npm-dist-tag.sh` が決める dist-tag で、2 つの tarball を core から順に npm に stage します。stage したものは手順 6 を待ちます。2 つの入力は独立しています。`-f upload_release=false` なら Release に触れずに npm にだけ stage し、両方を外せばタグからの実行でもビルドだけを行います。
+パッケージのバージョンと食い違うタグからの実行は失敗します。Release がすでにあるタグでは、下書きでも公開済みでも、その Release に触れないので、もう一度実行するときは先に下書きを消します（[リリースの取り消し](#リリースの取り消し)）。run は続けて、`scripts/npm-dist-tag.sh` が決める dist-tag で、2 つの tarball を core から順に npm に stage します。stage したものは手順 6 を待ちます。2 つの入力は独立しています。`-f upload_release=false` なら Release に触れずに npm にだけ stage し、`-f publish_npm=false` なら下書きだけを作って何も stage せず、両方を外せばタグからの実行でもビルドだけを行います。
 
 Mac では、同じスクリプトがワークフロー無しで同じ下書きを作ります。npm には何も stage しないので、手順 6 で手作業で publish します。`origin` にあるタグをそのままチェックアウトした、変更の無い作業ツリーでしか動きません。検査を 1 つも飛ばさないよう、`flatc` も必須です。
 
@@ -417,7 +395,7 @@ npm view react-native-spritestudio dist-tags      # いま承認したバージ�
 npm view react-native-spritestudio-ui dist-tags
 ```
 
-run が stage しなかったリリースは、同じ tarball を手作業で publish します。そのパッケージの最初のバージョン、`publish_npm=false` で実行したもの、Mac で切ったもの、**Stage on npm** が失敗したものがこれにあたります。dist-tag は `scripts/npm-dist-tag.sh` が決めます。正式版は `latest` です。プレリリースも、パッケージの `latest` がまだ正式版でなければ `latest`、正式版になった後はその語（`beta`・`rc`）です。ループは core から順に publish し、最初の失敗で止まります。
+run が stage しなかったリリースは、同じ tarball を手作業で publish します。`publish_npm=false` で実行したもの、Mac で切ったもの、**Stage on npm** が失敗したものがこれにあたります。dist-tag は `scripts/npm-dist-tag.sh` が決めます。正式版は `latest` です。プレリリースはその語（`beta`・`rc`）です。ループは core から順に publish し、最初の失敗で止まります。
 
 ```bash
 git fetch origin --tags
@@ -432,7 +410,7 @@ done
 
 ### 7. Release を公開する
 
-リリースノートを編集し、下書きの印のまま **Publish release** を押します。`scripts/release-channel.sh` が、正式版のタグがすでにあれば pre-release にし、なければ Latest になるようにしてあります。公開すると `pages.yml` が動き、Latest になる Release なら [ドキュメントサイト](https://cri-middleware.github.io/SSPlayerForReactNative/) をデプロイします。run を最後まで見届けてから、サイトを開いて確かめます。run は Release の公開から数秒遅れて出るので、ブロックは最大 1 分待ちます。run が失敗しても Release は公開されたままで、サイトは元のまま残ります。原因を直したら、ブロックが見届けた run を `gh run rerun <run-id>` で再実行します。再実行は同じタグをビルドします。
+リリースノートを編集し、下書きの印のまま **Publish release** を押します。`scripts/release-channel.sh` が、プレリリースのバージョンなら pre-release にし、正式版なら Latest になるようにしてあります。公開すると `pages.yml` が動き、Latest になる Release なら [ドキュメントサイト](https://cri-middleware.github.io/SSPlayerForReactNative/) をデプロイします。run を最後まで見届けてから、サイトを開いて確かめます。run は Release の公開から数秒遅れて出るので、ブロックは最大 1 分待ちます。run が失敗しても Release は公開されたままで、サイトは元のまま残ります。原因を直したら、ブロックが見届けた run を `gh run rerun <run-id>` で再実行します。再実行は同じタグをビルドします。
 
 ```bash
 git fetch origin --tags
