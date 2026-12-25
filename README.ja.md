@@ -97,7 +97,7 @@ SpriteStudio のデータが手元に無くても始められます。[公式の
 | iOS | 15.1+ |
 | Android | API 26+、Vulkan |
 | Expo | SDK 58、`expo prebuild` でビルド — パックは Expo config plugin で同梱します |
-| Peer deps | `react-native`、`react`、`react-native-skia`、`react-native-nitro-modules`、`react-native-reanimated`、`react-native-worklets` — バージョンは [`peerDependencies`](packages/react-native-spritestudio/package.json) にあります |
+| Peer deps | `react-native`、`react`、`react-native-skia`、`react-native-nitro-modules`、`react-native-reanimated`（バージョンは [`peerDependencies`](packages/react-native-spritestudio/package.json) にあります）、`react-native-worklets`（Reanimated が自身の peer として要求する版） |
 
 描画は React Native Skia 3（パッケージ名 `react-native-skia`）を通ります。Skia Graphite で描画し、Android の下限もこれで決まります。`@shopify/react-native-skia`（v2）は代わりにならず、同時にも入れられません。Windows・tvOS・visionOS は対象外です — 理由は [ROADMAP.md](ROADMAP.md#distribution--verification)（Windows）と [ROADMAP.md](ROADMAP.md#needs-sdk)（tvOS・visionOS）を参照してください。
 

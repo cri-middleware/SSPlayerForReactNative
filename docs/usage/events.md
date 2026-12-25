@@ -96,7 +96,8 @@ What to expect from each:
 loop, so a throw from one of those handlers stops the animation — and in a scene, every sprite in it.
 That is deliberate: the exception is yours, and it goes to the view's (or the scene's) `onError` prop,
 or to `console.error` without one, rather than being swallowed. The clock stays stopped until the view
-remounts or gets a new player. `onAnimationStarted` and `onAnimationChanged` are delivered by `play()`, `setAnimation()` and
+remounts, is laid out at another size or gets a new player; a scene's also starts again when its
+`paused` or its sprites change. `onAnimationStarted` and `onAnimationChanged` are delivered by `play()`, `setAnimation()` and
 `crossfade()` instead, so a throw there reaches the code that made the call and does not stop the
 clock.
 :::

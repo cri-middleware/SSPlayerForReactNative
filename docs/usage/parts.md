@@ -181,13 +181,11 @@ const hidden = player.isPartHidden(target)
 ```
 
 `isPartHidden(part)` takes a part **name or index** and reads the **display**
-frame — the same frame that was drawn, floored when sub-frame is off — so it
-cannot disagree with what is on screen. It reports that frame's hide: the
+frame, floored when sub-frame is off. It reports that frame's hide: the
 animation's own, and a `setPartOverrides` `hide: true` too, on every descendant
-it hides when `cascade` is set. An override shows up once the player next
-advances or seeks, and at once on a stopped player. It is `false` for an
-unknown name, an out-of-range index and
-before the first frame has played.
+it hides when `cascade` is set. An override shows up in the next read,
+even before the player draws it. It is `false` for an unknown name, an
+out-of-range index and before an animation is set up.
 
 Following is a pull API, so what to do about a hidden part is yours to choose:
 hide the view alongside it, or leave it where it is.
@@ -252,5 +250,6 @@ What has an outline:
 | Shape | Its size around its pivot. A vertex deform that carries a corner outside that size is not followed. |
 | Null, bone, Instance and Effect parts, and a hidden part | None. `getPartQuad` is `null`, and nothing hits them. A part drawn at alpha 0 still has an outline. |
 
-Both read the frame the player last built, the one on screen, and build none
-of their own. Before a load `getPartQuad` is `null` and `hitTestPart` is `-1`.
+Both read the player's current frame. A change made since it was drawn, such
+as an override, is included, so until the next draw the answer can be ahead of
+what is on screen. Before a load `getPartQuad` is `null` and `hitTestPart` is `-1`.

@@ -64,7 +64,7 @@ ref.current?.player?.setSpeedScale(0.5)
 上の setter にはそれぞれ getter が対応します（`speedScale`・`loopCount`・
 `frameSkipEnabled`・`subFrameEnabled`・`playbackDirection`・`playbackStyle`）。返すのは要求値ではなく、ランタイムが適用した値です。特に `speedScale` で効きます。`0` と負値はランタイムが停止にクランプするので、`-2` を設定して読み戻すと、要求が示す逆再生ではなく実際になった `0` が返ります。
 
-`partNames()` はパーツ名をパーツ index 順で返します。イベントの `partIndex` を人間が読める形に戻す、パーツ一覧 UI を作る、といった用途です。名前の無いパーツは `''` で枠を保持するので index と揃ったままです。個数は `partCount` より `partNames().length` を使ってください。`partCount` はランタイムのパーツ行列の数なので、最初の `advance` まで `0` です。
+`partNames()` はパーツ名をパーツ index 順で返します。イベントの `partIndex` を人間が読める形に戻す、パーツ一覧 UI を作る、といった用途です。名前の無いパーツは `''` で枠を保持するので index と揃ったままです。個数は `partCount` より `partNames().length` を使ってください。`partCount` はランタイムのパーツ行列の数なので、アニメーションが設定されるまで `0` です。
 
 `justLooped` は**パルス**です。直近の `advance` が走った tick の間だけ真で、次の tick で置き換わります。ポーリングしたくなければ `onAnimationLooped` が同じエッジを配ります。
 

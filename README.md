@@ -111,7 +111,7 @@ No `.sspj` of your own yet? SpriteStudio's [official sample data](https://www.we
 | iOS | 15.1+ |
 | Android | API 26+, with Vulkan |
 | Expo | SDK 58, built with `expo prebuild` — packs ship through the Expo config plugin |
-| Peer deps | `react-native`, `react`, `react-native-skia`, `react-native-nitro-modules`, `react-native-reanimated`, `react-native-worklets` — the versions are in [`peerDependencies`](packages/react-native-spritestudio/package.json) |
+| Peer deps | `react-native`, `react`, `react-native-skia`, `react-native-nitro-modules`, `react-native-reanimated` — the versions are in [`peerDependencies`](packages/react-native-spritestudio/package.json) — plus `react-native-worklets`, at the version your Reanimated declares as a peer of its own |
 
 Drawing goes through React Native Skia 3, published as `react-native-skia`; it
 renders with Skia Graphite and sets the Android floor. `@shopify/react-native-skia`
